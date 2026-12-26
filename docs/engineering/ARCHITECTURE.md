@@ -45,15 +45,7 @@ config.js       every price, limit, flag, sample and dictionary term
   aside: [{ id, why }], next: { kind, ids }, thin, checks: { claims, dropped, rejected } }
 ```
 
-## Decisions
-| Choice | Why | Cost |
-|---|---|---|
-| Word rules, not an AI model | No running cost, no customer text sent anywhere, same answer every time | Misses synonyms, sarcasm and other languages |
-| No customer text on the server | Nothing to breach, no accounts needed | Plan limits are easy to reset; no share links or teams |
-| A thin Worker in front of the files | Request logs, trace IDs, health and usage counts | Uses the free plan's 100,000 daily requests |
-| No multi-agent system | v2 rules it out for this sprint. The maker and checker split keeps the useful part | |
-| No share link | The document says to defer it without secure access control | Copy or download the brief instead |
-| Sample doesn't use up the free limit | Reviewers can replay it freely | None |
+The reasons behind these choices are in [DECISIONS](../product/DECISIONS.md).
 
 ## Next: live model (proposed, not built)
 Same contract behind `POST /api/analyse` on a Worker. A model becomes the maker. `check()` stays in code and rejects any theme it can't trace. Rule-based grouping remains the fallback when the daily budget is spent.

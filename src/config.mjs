@@ -1,4 +1,4 @@
-// Server settings: Worker variables (wrangler.jsonc or the dashboard), clamped to safe ranges. See docs/SETUP.md.
+// Server settings: Worker variables (wrangler.jsonc or the dashboard), clamped to safe ranges. See docs/engineering/SETUP.md.
 const int = (v, fallback, min, max) => { const n = Number.parseInt(v, 10); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback; };
 const flag = (v, fallback) => (v === undefined || v === '' ? fallback : /^(1|true|on|yes)$/i.test(String(v)));
 

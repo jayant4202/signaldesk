@@ -11,8 +11,8 @@
 
 **Stop or narrow if** people like the summary but record no decision and don't return within 7 days.
 
-## Just shipped: 0.3.0
-Theme picker, decisions that survive an edit, merging themes, one comment in two themes, joining wrapped comments, and the fixes from an adversarial test pass.
+## Just shipped: 0.3.0 and 0.3.1
+Theme picker, decisions that survive an edit, merging themes, one comment in two themes, joining wrapped comments, and the fixes from an adversarial test pass. 0.3.1 reorganises the documents.
 
 ## Next: earn the second week
 - AI model as the maker, behind the same checker, with spending caps. It costs money per run, so it needs the owner's approval first

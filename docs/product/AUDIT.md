@@ -51,7 +51,7 @@ Reviewed 24 December 2026: `signaldesk_prototype.html` and `SignalDesk_Product_A
 | P14 | Low | Inline code and styles rule out a strict security policy. The named font is never loaded | Separate files, bundled font |
 
 ## Product document
-The original PDF is untouched. D2 to D10 are corrected in [the new copy](product/SignalDesk_Product_Assignment_Corrected.pdf). **D1 is still open:** the Loom link is the owner's to add.
+The original PDF is untouched. D2 to D10 are corrected in [the new copy](v1/SignalDesk_Product_Assignment_Corrected.pdf). **D1 is still open:** the Loom link is the owner's to add.
 
 | # | Severity | Problem | Fix |
 |---|---|---|---|

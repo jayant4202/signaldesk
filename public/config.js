@@ -1,8 +1,8 @@
-/* The one place to change prices, limits, copy and the theme dictionary. Documented in docs/SETUP.md.
+/* The one place to change prices, limits, copy and the theme dictionary. Documented in docs/engineering/SETUP.md.
    Terms are [text, weight]. A trailing * matches any word ending. */
 (function (root) {
   const config = {
-    version: '0.3.0',
+    version: '0.3.1',
     brand: { first: 'signal', second: 'desk', workspace: 'Demo workspace' },
     pricing: { currency: 'INR', locale: 'en-IN', note: 'Per workspace, excluding GST. These are proposed launch prices, not yet tested with buyers.' },
 

@@ -30,6 +30,7 @@ jobs:
           echo "cb49b7de5ee986510fe8666ca0273a6cc15eb82571f2f14832c9e8920751f3a4  gitleaks.tgz" | sha256sum -c -
           tar -xzf gitleaks.tgz gitleaks
           ./gitleaks git --redact --verbose --exit-code 1 .
+      - run: npm run check:docs
       - run: npm run test:unit
       - run: npm ci
       - run: npm run audit

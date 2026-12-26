@@ -1,6 +1,6 @@
 /* Synthesis engine. Pure functions: no DOM, network, storage or randomness.
    analyse() orchestrates three steps: maker (groups comments), checker (verifies every claim
-   against the source text without trusting the maker), then recommender. Contract: docs/ARCHITECTURE.md. */
+   against the source text without trusting the maker), then recommender. Contract: docs/engineering/ARCHITECTURE.md. */
 (function (root) {
   const STOP = new Set(('about above after again also always another anyone anything back because been before being below between both cannot ' +
     'come could does doing done down each even ever every everything feel from gets getting give goes going good have having here into ' +

@@ -1,5 +1,5 @@
 // Cloudflare Worker for SignalDesk. Hosting contract: portfolio docs/PROTOTYPES.md.
-// No secrets, no database and no paid service. Every variable is documented in docs/SETUP.md.
+// No secrets, no database and no paid service. Every variable is documented in docs/engineering/SETUP.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "signaldesk",

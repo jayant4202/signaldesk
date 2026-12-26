@@ -1,6 +1,15 @@
 # Changelog
 
-## [0.3.0] - Unreleased
+## [0.3.1] - 2026-12-26
+Documentation release. The app is unchanged.
+### Added
+- `docs/README.md`, an index for each section, `PRIVACY.md` and a decisions page.
+- `npm run check:docs`, also in CI: links, indexes, record order and rollback plans.
+- Weekly Dependabot update requests for the development tools and CI actions.
+### Changed
+- Documents moved to `docs/product/` and `docs/engineering/`, the layout every project now shares. `SOURCES.md` is at the root. The superseded v1 product document is in `docs/product/v1/`.
+
+## [0.3.0] - 2026-12-26
 ### Added
 - Theme picker: Dark (default), Light or System, remembered in the browser, as on jayantgoswami.com.
 - Decisions, names, moves and dismissals carry over when you edit the feedback and run it again.
@@ -58,4 +67,4 @@ Brings the app in line with product document v2 and makes it ready to host.
 - Unit, browser and accessibility tests, release gates and a deploy check.
 
 ### Fixed (compared with the original HTML file)
-- See [docs/AUDIT.md](docs/AUDIT.md), P1 to P14.
+- See [docs/product/AUDIT.md](docs/product/AUDIT.md), P1 to P14.

@@ -2,6 +2,16 @@
 
 **Strategy.** The engine is tested as pure functions, including random input. Every user journey runs in five browser profiles with the production security policy on. Any console error, page error or outside request fails a test. Each fault in the original has a regression test.
 
+## Results for 0.3.1, 26 December 2026, on a Mac
+| Check | Result |
+|---|---|
+| Unit and Worker | 42 of 42 |
+| Browser, 5 profiles | 195 passed, 4 skipped, 1 timed out: E13 in Firefox, while another project's suite ran on the same Mac. Run alone, it passed 6 of 6 |
+| Live site, 0.3.0 at `dc037ba` | Healthy. Hidden files, unknown paths, other methods, old TLS and other origins are all refused |
+| Documents | Links, indexes, order and rollback plans pass |
+
+Lighthouse was not rerun: only the version number changed in the app.
+
 ## Results for 0.3.0, 26 December 2026, on a Mac
 | Check | Result |
 |---|---|

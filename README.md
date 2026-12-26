@@ -20,7 +20,18 @@ Needs Node 22.5 or later. No packages to install.
 ```bash
 npm start
 ```
-Then open http://localhost:8814. To deploy, follow [OPERATIONS](docs/OPERATIONS.md).
+Then open http://localhost:8814. To deploy, follow [OPERATIONS](docs/engineering/OPERATIONS.md).
 
-## Docs
-[Architecture](docs/ARCHITECTURE.md) · [Data dictionary](docs/DATA-DICTIONARY.md) · [Setup](docs/SETUP.md) · [Operations](docs/OPERATIONS.md) · [Observability](docs/OBSERVABILITY.md) · [Testing](docs/TESTING.md) · [Issues](docs/ISSUES.md) · [Roadmap](docs/ROADMAP.md) · [Version history](docs/VERSION-HISTORY.md) · [Rollback](docs/ROLLBACK.md) · [Audit of the source files](docs/AUDIT.md) · [Sources](docs/SOURCES.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Licence](LICENSE)
+## Documentation
+
+Start at [docs/](docs/README.md).
+
+| You want | Read |
+|---|---|
+| The product: plans, priorities and reasons | [Product](docs/product/README.md) |
+| To build, run or review it | [Engineering](docs/engineering/README.md) |
+| What changed | [CHANGELOG](CHANGELOG.md) |
+| How it is protected | [SECURITY](SECURITY.md), [PRIVACY](PRIVACY.md) |
+| Where the pictures, icons and fonts come from | [SOURCES](SOURCES.md) |
+
+All rights reserved. See [LICENSE](LICENSE).

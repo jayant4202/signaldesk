@@ -1,6 +1,14 @@
 # Version history
 
-## 0.3.0 (not yet released)
+## 0.3.1 (26 December 2026)
+- **Why:** every project kept its documents in a different place. They now share one layout.
+- **What people get:** nothing changes in the app.
+- **For the operator:** product and engineering documents have their own folders and indexes. `npm run check:docs` fails if a link breaks, a document is missing from its index, a record is out of order or a release has no rollback plan.
+- **Optimised:** the reasons behind the design moved out of ARCHITECTURE, so each document has one job.
+- **Quality:** see [TESTING](TESTING.md).
+- **Rollback:** return to 0.3.0. Only the version number changes for visitors. No data is affected.
+
+## 0.3.0 (26 December 2026)
 - **Why:** a deliberate attempt to break 0.2.1 found faults that lost work or missed personal data. The planned fixes and the theme picker ship with it.
 - **What people get:** dark, light or system theme. Decisions that survive editing the feedback. Merging themes, counting a comment twice, joining wrapped lines. A question before unsaved work is lost.
 - **For the operator:** no new settings on the server, secrets or costs. The page now opens dark by default; change `data-default-theme` in `index.html` and `404.html`.

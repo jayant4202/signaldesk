@@ -25,7 +25,7 @@ Numbers outside the allowed range are clamped, and invalid ones use the default.
 
 | Key | Default | Allowed | Meaning |
 |---|---|---|---|
-| `version` | 0.3.0 | text | Release. Must match `package.json` (tested) |
+| `version` | 0.3.1 | text | Release. Must match `package.json` (tested) |
 | `brand` | signal, desk, Demo workspace | text | Header |
 | `pricing.currency`, `locale`, `note` | INR, en-IN, text | ISO codes | How prices are shown |
 | `plans[].price` | 0, 799, 1999, 5999, 25000 | 0 to 10,000,000 | Price a month, excluding GST |
