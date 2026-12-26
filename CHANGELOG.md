@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.2.0] - Unreleased
+## [0.2.1] - Unreleased
+### Fixed
+- Cloudflare no longer adds its bot-detection and Web Analytics scripts to the page on the custom domain. The security policy already blocked them, but each visit logged console errors.
+
+## [0.2.0] - 2026-12-26
 Brings the app in line with product document v2 and makes it ready to host.
 ### Added
 - Five plans in rupees, excluding GST, with a simulated checkout. Features that don't exist are marked "Not built yet".

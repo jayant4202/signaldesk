@@ -1,10 +1,17 @@
 # Version history
 
-## 0.2.0 (not yet released)
+## 0.2.1 (not yet released)
+- **Why:** the first live check found Cloudflare adding two scripts to the page on the custom domain. The security policy blocked both, so nothing broke, but every visit logged errors.
+- **What changed:** pages are sent with `no-transform`, Cloudflare's documented way to stop this.
+- **For the operator:** Cloudflare Web Analytics and JavaScript bot detection don't run on this app. They never did, because the policy blocked them.
+- **Quality:** see [TESTING](TESTING.md). The effect on the live domain can only be confirmed after deploying.
+- **Rollback:** return to 0.2.0. Side effect: the console errors come back. No data is affected.
+
+## 0.2.0 (26 December 2026)
 - **Why:** 0.1.0 followed the first product document. v2 changed the plans, currency, decisions and events, and hosting needed logs, health and trace IDs.
 - **What people get:** a check of their comments before running, themes they can dismiss, four clear outcomes, free saving for 7 days, a PDF brief, and rupee prices that say they are untested.
 - **For the operator:** a Worker replaces static hosting. No secrets, database or cost. See [OPERATIONS](OPERATIONS.md).
-- **Quality:** 29 unit and 98 browser tests pass locally; the browser suite also passes on Cloudflare's local runtime. Lighthouse 100 in every category. Not yet run in CI or live.
+- **Quality:** 29 unit and 98 browser tests pass locally; the browser suite also passes on Cloudflare's local runtime. Lighthouse 100 in every category. CI and the live checks passed after release.
 - **Optimised:** trial code, the separate headers file and the CI lockfile workaround removed. Page weight went from about 90 KB to 108 KB uncompressed, for the new features. Unit tests went from 18 to 29.
 - **Known issues:** [ISSUES](ISSUES.md), mainly the limits of word rules.
 - **Rollback:** nothing earlier was ever live. Remove the custom domain. Saved work stays in visitors' browsers. The portfolio is unaffected until its card is added.

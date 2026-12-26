@@ -63,6 +63,8 @@ export default {
     let response, code;
     try {
       response = isApi ? await route({ request, url, env, trace, cfg: loadConfig(env) }) : await env.ASSETS.fetch(request);
+      // Stops Cloudflare adding its own scripts to the page. The security policy would block them anyway.
+      if ((response.headers.get('content-type') || '').startsWith('text/html')) response = withHeaders(response, { 'Cache-Control': 'public, max-age=0, must-revalidate, no-transform' });
     } catch (error) {
       const known = error instanceof AppError;
       code = known ? error.code : 'internal';

@@ -2,6 +2,19 @@
 
 **Strategy.** The engine is tested as pure functions, including random input. Every user journey runs in five browser profiles with the production security policy on. Any console error, page error or outside request fails a test. Each fault in the original has a regression test.
 
+## Results for 0.2.1, 26 December 2026, on a Mac
+30 of 30 unit and Worker tests; 98 browser tests passed and 2 skipped, as in 0.2.0. Live check pending.
+
+## Live results for 0.2.0, 26 December 2026
+Commit `cfd2d92`, the same on GitHub and both live addresses. CI and the production smoke workflow passed on it.
+
+| Check | Result |
+|---|---|
+| Smoke, `workers.dev` address, with certificate | 26 of 26 |
+| Smoke, custom domain | 24 of 25. The home page differed because Cloudflare adds scripts (issue 14) |
+| Full browser suite, `workers.dev`, Chromium | 20 of 20 |
+| 11 key journeys, custom domain, in Chromium, Firefox, WebKit and iPhone size | All pass once the blocked Cloudflare scripts are ignored |
+
 ## Results for 0.2.0, 26 December 2026, on a Mac
 | Check | Result |
 |---|---|
@@ -23,7 +36,6 @@ The first full run failed 53 tests: the local test server stopped when a browser
 18 of 18 unit and 70 of 70 browser tests. Lighthouse 100 desktop, 99 mobile.
 
 ## Not tested
-- Any deployed copy, CI, gitleaks, Semgrep and `npm audit` (they first run on GitHub)
 - Real phones, real Safari, screen readers
 - Grouping quality on real customer feedback. Only the sample, made-up comments and random text were used, so the 95% traceability target is met by design but **accuracy is unmeasured**
 - Whether anyone wants it: no user interviews yet

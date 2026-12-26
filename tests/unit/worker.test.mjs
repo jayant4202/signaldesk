@@ -67,3 +67,8 @@ test('W07 logs never hold addresses, query strings, user agents or odd paths', a
   assert.doesNotMatch(lines.join(), /SECRET|203\.0|UNIQUE|acme/);
   assert.equal(logged()[0].path, 'other');
 });
+test('W08 pages forbid Cloudflare from adding scripts, other files keep their caching', async () => {
+  const file = type => ({ ASSETS: { fetch: async () => new Response('x', { headers: { 'content-type': type, 'cache-control': 'public' } }) } });
+  assert.match((await call('/', {}, file('text/html; charset=utf-8'))).headers.get('cache-control'), /no-transform/);
+  assert.equal((await call('/app.js', {}, file('text/javascript'))).headers.get('cache-control'), 'public');
+});

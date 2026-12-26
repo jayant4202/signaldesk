@@ -2,7 +2,7 @@
 
 Paste customer comments, see the recurring problems with the comments behind each one, and record what you decide to do.
 
-Built from *SignalDesk Product Assignment v2* (24 December 2026) and its first HTML mock-up. Version 0.2.0, ready to deploy to `signaldesk.apps.jayantgoswami.com`.
+Built from *SignalDesk Product Assignment v2* (24 December 2026) and its first HTML mock-up. Live at [signaldesk.apps.jayantgoswami.com](https://signaldesk.apps.jayantgoswami.com/).
 
 ![Results screen](docs/screens/results.png)
 

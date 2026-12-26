@@ -2,7 +2,7 @@
    Terms are [text, weight]. A trailing * matches any word ending. */
 (function (root) {
   const config = {
-    version: '0.2.0',
+    version: '0.2.1',
     brand: { first: 'signal', second: 'desk', workspace: 'Demo workspace' },
     pricing: { currency: 'INR', locale: 'en-IN', note: 'Per workspace, excluding GST. These are proposed launch prices, not yet tested with buyers.' },
 

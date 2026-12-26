@@ -31,13 +31,13 @@ Update the version in `package.json` and `public/config.js`, then CHANGELOG, VER
 ## Launch checklist (portfolio `docs/PROTOTYPES.md` section 5)
 | Item | Status | Evidence or what's left |
 |---|---|---|
-| Security headers | Partial | Pass on Cloudflare's local runtime. Not yet checked live |
-| No secrets in repo or front end | Partial | None exist. The scan first runs in CI |
+| Security headers | Pass | Checked on both live addresses, 26 December 2026 |
+| No secrets in repo or front end | Pass | None exist. The CI secret scan passed |
 | Spend ceiling and rate limits | Pass | No paid calls. Event limit hit on purpose: 429 |
 | Turnstile on first paid action | Not applicable | No paid action |
 | Personal data encrypted; privacy page updated | Partial | Encrypted in the browser and explained in the app. The portfolio's privacy page needs a line |
 | Threat model | Pass | SECURITY.md |
-| Portfolio card, tests and register | Not done | After the site is live |
+| Portfolio card, tests and register | Not done | Next: the site is live |
 | Changelog and roadmap | Pass | |
 | Real phone, VPN and Bot Fight Mode | Not done | Phone sizes emulated only |
 | Rollback plan | Partial | Done here. The portfolio needs its own with the card |

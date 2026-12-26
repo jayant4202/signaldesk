@@ -1,6 +1,6 @@
 {
   "name": "signaldesk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Turns pasted customer feedback into themes with the comments behind them, and records what the team decides.",
   "engines": {
