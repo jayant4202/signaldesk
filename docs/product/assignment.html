@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SignalDesk: Product Assignment</title>
+<style>
+@page{size:A4;margin:14mm 17mm 15mm}
+body{font:9.6pt/1.43 Helvetica,Arial,sans-serif;color:#111;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+h1{font-size:27pt;text-align:center;color:#142b3b;margin:0 0 6pt}
+h2{font-size:16pt;color:#142b3b;margin:14pt 0 5pt;break-after:avoid}
+h3{font-size:10pt;margin:6pt 0 1pt;break-after:avoid}
+p{margin:0 0 6pt;orphans:2;widows:2}ul{margin:0 0 7pt;padding-left:14pt}li{margin-bottom:3pt}
+.lead{font-size:11.5pt;color:#4c5a64}.meta,.note{color:#4c5a64;font-size:9pt}.note{margin-top:6pt}.wrap{overflow-wrap:anywhere}
+.box{background:#e6f4f1;color:#142b3b;padding:7pt 11pt;margin:9pt 0;break-inside:avoid;font-size:10pt}
+table{width:100%;border-collapse:collapse;margin:6pt 0 8pt;font-size:8.8pt;break-inside:avoid}
+thead{display:table-header-group}tr{break-inside:avoid}
+th{background:#142b3b;color:#fff;text-align:left;font-weight:700}
+th,td{border:.6pt solid #d5dcdf;padding:4pt 7pt;vertical-align:top}td{color:#2c3a44}
+.todo{background:#ffe487;padding:1pt 4pt;font-weight:700}
+.s3 td:first-child{width:15%}.s3 td:nth-child(2){width:37%}
+</style></head><body>
+<h1>SIGNALDESK</h1>
+<p class="lead">From scattered customer feedback to evidence-backed product decisions</p>
+<p class="meta"><strong>Product assignment submission</strong> | Concept, MVP scope, monetisation, metrics and launch plan</p>
+
+<h2>Executive summary</h2>
+<p><strong>SignalDesk</strong> helps small B2B SaaS product teams turn unstructured feedback from support tickets, customer calls and reviews into recurring themes and actionable opportunities. The first-use experience is intentionally narrow: paste feedback, receive an evidence-linked synthesis, and decide what to validate next. The product does not autonomously decide the roadmap; it reduces synthesis effort while keeping prioritisation with the PM.</p>
+
+<h2>Why this problem, why now</h2>
+<p>AI is increasingly useful when applied to a specific workflow rather than as a generic assistant. The 2026 Product Institute report identifies discovery/research and customer support/feedback loops as areas where mature product teams see meaningful AI impact. Airtable’s product-leader research also points to a persistent gap: many teams still manually process voice-of-customer inputs and lack confidence that they are building the right things. This creates an opportunity for a lightweight, low-setup product aimed below enterprise feedback platforms.</p>
+<div class="box">The wedge is not another dashboard or autonomous PM. It is a fast, evidence-first workflow for teams that currently copy comments into docs or spreadsheets. Start with paste-in feedback; integrations come only after repeat usage is proven.</div>
+<p class="note wrap">Sources: Product Institute, <em>State of AI in Product 2026</em>; Airtable, <em>Product prediction: Product in the era of AI</em>. Links: https://productinstitute.com/uploads/reports/state-of-ai-2026/State-of-AI-in-Product-2026-Product-Institute.pdf and https://downloads.ctfassets.net/wl95ljfippl8/24bwd5ah3227bTFelTBt8r/ec7a794fffc847db02c554d0cdec0361/2026_Airtable_Predictions_-_Product_in_the_era_of_AI.pdf</p>
+
+<h2>1. Target user and problem</h2>
+<p><strong>Primary ICP:</strong> founder-led or PM-led B2B SaaS teams with 5–50 employees, 1–3 product managers, and feedback spread across support, sales and customer calls. <strong>Buyer:</strong> Head of Product, founder or product lead. <strong>Daily user:</strong> PM or product ops generalist.</p>
+<p><strong>Job to be done:</strong> When I have feedback coming from several channels, help me identify the recurring customer problem, understand the evidence behind it and decide what to validate next—without spending half a day manually tagging comments.</p>
+<p><strong>Current alternatives:</strong> spreadsheets/docs, manual tagging, broad AI chat prompts, or enterprise feedback platforms. SignalDesk wins initially on speed-to-first-insight, low setup and transparent evidence—not breadth of integrations.</p>
+
+<h2>2. First-time user journey</h2>
+<p>The prototype demonstrates this journey with editable sample feedback. The first minute is designed to reach a useful result, not to force account creation or a lengthy setup.</p>
+<table class="s3"><thead><tr><th>Step</th><th>User experience</th><th>Why it exists / product decision</th></tr></thead><tbody>
+<tr><td>1. Landing</td><td>Clear promise: turn customer noise into a product move.</td><td>Explain value in one sentence; no generic AI positioning.</td></tr>
+<tr><td>2. Paste feedback</td><td>Paste comments, one per line. Works best with 5–20 and accepts up to 100; sample data is prefilled and editable.</td><td>Zero integration dependency; users can test value immediately.</td></tr>
+<tr><td>3. Synthesis</td><td>Three themes from the sample, with mention counts, representative quotes and potential outcomes.</td><td>Show evidence and uncertainty; avoid unsupported “AI confidence” claims.</td></tr>
+<tr><td>4. Next move</td><td>Suggested theme to validate, plus questions to ask customers. The user records a decision: validate, track, or reject with a reason.</td><td>Decision support, not autonomous roadmap prioritisation. Deciding is free.</td></tr>
+<tr><td>5. Upgrade</td><td>$19/seat/month to save history, share briefs and keep decisions.</td><td>Paywall follows value; paid features support repeat team workflow.</td></tr>
+</tbody></table>
+<p class="note">Prototype interaction note: the prototype groups whatever text is pasted, using word rules in the browser, so reviewers can explore the flow without a backend. It does not use an AI model. In a real MVP, model output must be grounded in source snippets, with a review/edit step and clear data-retention controls.</p>
+
+<h2>3. Monetisation and simple revenue model</h2>
+<p><strong>Free:</strong> 3 analyses/month, paste-in input, theme summary, representative evidence, and decisions during the session. No credit card required. <strong>Pro:</strong> $19 per seat/month (monthly; 7-day trial), unlimited analyses, saved/searchable history including decision status, shareable decision briefs, team workspaces and CSV export. A 3-seat minimum can be tested later; do not impose it before willingness-to-pay is validated.</p>
+<p><strong>Paywall placement:</strong> after the user sees the first synthesis and suggested next move. The first insight and the decision are free; saving, sharing and tracking over time—the repeatable team workflow—are paid. This avoids charging before value is demonstrated.</p>
+<table><thead><tr><th>Illustrative monthly funnel</th><th>Planning model</th><th>At month-one targets</th></tr></thead><tbody>
+<tr><td>Qualified visitors</td><td>2,000</td><td>2,000</td></tr>
+<tr><td>Start analysis</td><td>30% = 600</td><td>25% = 500</td></tr>
+<tr><td>Complete first analysis</td><td>70% = 420</td><td>70% = 350</td></tr>
+<tr><td>Activate (try to save or share, or return within 7d)</td><td>25% = 105</td><td>20% = 70</td></tr>
+<tr><td>Paid conversion from activated users</td><td>10% = 10–11 new paid accounts</td><td>8% = 5–6 new paid accounts</td></tr>
+<tr><td>ARPA assumption</td><td>$19/month (one paid seat)</td><td>$19/month (one paid seat)</td></tr>
+<tr><td>New MRR from this cohort</td><td>~$190–$209</td><td>~$95–$114</td></tr>
+</tbody></table>
+<p class="note">Both columns exclude expansion and churn. This is a planning model, not a forecast. The month-one targets are a floor: meeting them exactly gives about half the modelled customers. Activation counts the attempt to save or share, because free users meet the paywall at that point. At 100 paying one-seat accounts, MRR is $1,900. With 3 seats/account, it is $5,700, but expansion should be earned through collaboration usage. Track paid conversion by activated account, not raw visitor conversion.</p>
+
+<h2>4. North star, funnel and month-one targets</h2>
+<p><strong>North star metric:</strong> Weekly Evidence-backed Product Decisions (WEPD) — number of distinct product opportunities per workspace that are reviewed and either accepted for validation, rejected with a reason, or moved into a tracked decision, with source evidence attached. Free and Pro users can both decide, so both count; Pro keeps the decision history. This measures decision utility, not AI output volume.</p>
+<table><thead><tr><th>Funnel / quality metric</th><th>Month-one target (floor)</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td>Landing → start analysis</td><td>≥25%</td><td>Promise and input UX resonate.</td></tr>
+<tr><td>Start → completed synthesis</td><td>≥70%</td><td>Time-to-value and reliability.</td></tr>
+<tr><td>Completed → first attempt to save or share</td><td>≥20%</td><td>Evidence of repeat workflow value.</td></tr>
+<tr><td>7-day workspace return rate</td><td>≥25%</td><td>Habit potential, early retention signal.</td></tr>
+<tr><td>Activated → paid conversion</td><td>≥8%</td><td>Initial willingness to pay.</td></tr>
+<tr><td>Evidence traceability in QA sample</td><td>≥95%</td><td>Every generated theme links to relevant input.</td></tr>
+<tr><td>Median time to first insight</td><td>&lt;3 minutes</td><td>Core speed advantage.</td></tr>
+</tbody></table>
+<p><strong>Instrumentation:</strong> anonymous workspace ID; landing_view, sample_loaded, feedback_pasted, analysis_started, analysis_completed, theme_opened, evidence_quote_viewed, decision_saved, brief_shared, paywall_viewed, trial_started, subscription_started, workspace_returned. Capture input count, latency, model cost and error rate. Do not log raw customer text in analytics.</p>
+
+<h2>5. First two weeks: build plan</h2>
+<table><thead><tr><th style="width:13%">Priority</th><th>Build</th><th>Acceptance / scope</th></tr></thead><tbody>
+<tr><td>P0 · Must</td><td>Paste input + sample dataset; basic validation and item count.</td><td>5–100 comments accepted; clear empty/error states; user can edit sample.</td></tr>
+<tr><td>P0 · Must</td><td>Theme synthesis API with evidence quote IDs and structured response.</td><td>3–5 themes; each has label, count, quotes, impact hypothesis and caveat; source traceability.</td></tr>
+<tr><td>P0 · Must</td><td>Results view + suggested next validation questions.</td><td>Editable theme names; no auto-commit to roadmap; clear empty/low-confidence state.</td></tr>
+<tr><td>P0 · Must</td><td>Event instrumentation + latency/error monitoring.</td><td>Track funnel events; no raw text in analytics.</td></tr>
+<tr><td>P1 · Should</td><td>Saving as a Pro feature, locally or account-side; upgrade modal and plan page.</td><td>Paywall shown after first value, when a free user tries to save; demo checkout can be mocked for test.</td></tr>
+<tr><td>P1 · Should</td><td>Shareable read-only brief.</td><td>One-click link/export only if secure access control is in place; otherwise defer.</td></tr>
+</tbody></table>
+<p><strong>Deliberately out of scope:</strong> native Zendesk/Intercom/Slack integrations; automatic ticket ingestion; Jira/Linear sync; roadmap management; sentiment dashboards; multi-language support; custom taxonomies; enterprise SSO; autonomous prioritisation; mobile app. These add setup, permissions and integration complexity before the core synthesis loop is validated.</p>
+<p><strong>Two-week sequence:</strong> Days 1–2 validate workflow with 5 PMs and define taxonomy/output schema; Days 3–5 input flow, sample data and event tracking; Days 6–8 synthesis endpoint and evidence linking; Days 9–10 results and validation prompts; Days 11–12 save/paywall; Days 13–14 QA, privacy review and 5-user usability test. Ship behind a small beta flag.</p>
+
+<h2>6. First 100 paying users</h2>
+<p>Do not start with paid ads. Sell the narrow outcome directly to teams already feeling the feedback-synthesis pain.</p>
+<table class="s3"><thead><tr><th>Channel</th><th style="width:60%">Execution</th><th>Target contribution (hypothesis)</th></tr></thead><tbody>
+<tr><td>Founder-led outbound</td><td style="width:60%">Start with 250 seed–Series A SaaS teams; contact PM/founder with a 5-feedback sample audit and 10-minute walkthrough. Keep extending the list until about 300 trials are activated, which 30 customers need at a 10% close rate.</td><td>30 paid</td></tr>
+<tr><td>PM communities</td><td>Share a teardown/template in product communities, Slack groups and relevant meetups; run live “feedback to opportunity” clinics.</td><td>20 paid</td></tr>
+<tr><td>Content loop</td><td>Publish anonymised before/after examples and a reusable feedback-synthesis template; CTA to run first analysis.</td><td>15 paid</td></tr>
+<tr><td>Agency / fractional PM partners</td><td>Offer co-branded workflow to product consultants supporting multiple SaaS clients.</td><td>20 paid</td></tr>
+<tr><td>Referral + in-product</td><td>After a user shares a brief, invite recipient to create a workspace; reward 1 month Pro after conversion.</td><td>15 paid</td></tr>
+</tbody></table>
+<p>The 100-user goal is a cumulative target, not a guaranteed outcome. With a 10% close rate from qualified, activated trials, 1,000 qualified trial users would be required; the channel plan therefore needs a mix of direct sales and partner distribution. Review conversion weekly and double down on the channel with the lowest cost per activated paid account.</p>
+<p><strong>Timeline:</strong> at the planning model’s 10–11 new customers a month, 100 takes about 9–10 months before churn. At the month-one targets (5–6 a month) it takes about 18. Reaching 100 sooner depends on direct sales and partners adding customers beyond this funnel.</p>
+
+<h2>7. Risks, guardrails and validation</h2>
+<ul>
+<li><strong>Hallucinated themes:</strong> require every theme to cite source snippets; allow users to inspect and edit; sample QA for evidence precision.</li>
+<li><strong>False prioritisation:</strong> display mention count as frequency, not business impact. Ask for account value, severity and strategic fit before recommending a roadmap choice.</li>
+<li><strong>Sensitive customer data:</strong> warn users to remove PII; define retention/deletion controls; never use customer text for model training by default.</li>
+<li><strong>Low repeat usage:</strong> test whether teams need a weekly workflow; if not, reposition as an occasional research utility or integrate where feedback already lives.</li>
+<li><strong>Unit economics:</strong> cap input size, track model cost per analysis and route simple tasks to smaller models.</li>
+</ul>
+<p><strong>Validation before scale:</strong> interview 10 PMs; observe 5 users completing the paste-to-decision flow; test $19 against $29; measure whether a user returns or shares a brief within 7 days. Kill or narrow the idea if users like the summary but do not take a decision action or return.</p>
+
+<h2>8. Loom walkthrough script (6–7 minutes)</h2>
+<h3>0:00–0:40 | Set the context</h3>
+<p>“I built SignalDesk, a lightweight customer-intelligence workspace for small B2B SaaS teams. The problem I’m solving is not a lack of feedback; it’s that feedback is scattered across support, calls and reviews, and PMs spend time manually finding patterns. I’m focusing on the moment between raw feedback and a product decision.”</p>
+<h3>0:40–1:30 | Explain the first-use experience</h3>
+<p>“I’ll start as a new user. The promise is visible immediately, and there’s no forced signup or integration. I can paste comments or use the editable sample. I chose paste-first because it removes setup friction and lets us test the core value before investing in integrations. I’ll run the analysis.”</p>
+<h3>1:30–2:50 | Walk through the value moment</h3>
+<p>“The result groups eight comments into three themes. The grouping uses word rules on the text I pasted, not an AI model yet. I can see the theme name, number of mentions, representative customer evidence and the potential outcome. The highest-frequency theme is bulk export. The next-step panel suggests questions to validate rather than automatically creating a roadmap item. Frequency is not the same as business impact, so a PM still needs to check account value, severity, strategic fit and effort. I’ll record my decision: validate next. That human decision boundary is intentional.”</p>
+<h3>2:50–3:50 | Show monetisation</h3>
+<p>“The first synthesis and the decision are free because the user needs to experience the value before being asked to pay. The paywall appears when the user wants to make this repeatable: save analyses, search history, share decision briefs and track status with the team. Pro is $19 per seat per month. The modal explains the paid value and a seven-day trial. Checkout is simulated and team workspaces aren’t built in this prototype; this is a product-flow demonstration, not a live service.”</p>
+<h3>3:50–4:50 | Explain the business model and metrics</h3>
+<p>“My simple model assumes 2,000 qualified monthly visitors, 30% start an analysis, 70% complete it, 25% activate by trying to save or share, or by returning, and 10% of activated users convert. That yields roughly 10 to 11 paid seats, or about $200 in new monthly recurring revenue from that cohort. My month-one targets are a lower floor, worth about half that. At 100 one-seat customers, that’s $1,900 MRR. These are assumptions to test, not a forecast. The north star is weekly evidence-backed product decisions, because I want to measure decisions moved forward, not AI summaries generated.”</p>
+<h3>4:50–5:50 | First two-week build and exclusions</h3>
+<p>“In the first two weeks I would build paste input, structured synthesis with evidence references, editable themes, the next-validation prompt, analytics and a basic save/paywall path. I would deliberately leave out integrations, Jira sync, mobile, sentiment dashboards and autonomous prioritisation. Those features increase complexity before we know whether the core loop is useful.”</p>
+<h3>5:50–6:40 | Growth and close</h3>
+<p>“For the first 100 paying users, I’d use founder-led outbound, starting with 250 relevant SaaS teams, PM communities and live clinics, practical before-and-after content, and fractional PM or product-consultant partners. I’d avoid paid acquisition until activation and retention are understood. The biggest risk is that teams find the summary interesting but don’t return or make decisions with it. So my first validation is five observed usability sessions and ten PM interviews, followed by a seven-day return and paid-conversion read. The goal is to prove a repeatable decision workflow before building a broad platform.”</p>
+
+<h2>Recording checklist</h2>
+<ul>
+<li>Open the prototype in a browser and test the full flow before recording.</li>
+<li>Use the sample data; click “Find product signals”, show the three themes, click “Decide” on the first one, then click “Save analysis” to show the plans.</li>
+<li>Keep the video between 5 and 10 minutes; narrate trade-offs, not just screens.</li>
+<li>Set Loom access to “Anyone with the link can view”; paste the public link into the submission email/document.</li>
+<li>Replace illustrative assumptions with any evidence gathered from quick user interviews, if time permits.</li>
+</ul>
+
+<h2>Submission links</h2>
+<p><strong>Prototype:</strong> signaldesk/public/index.html (open locally in a browser or host on a static site).<br>
+<strong>Product document:</strong> SignalDesk_Product_Assignment_Corrected.pdf<br>
+<strong>Walkthrough:</strong> record using the script above and add the public Loom URL here: <span class="todo">[PASTE LOOM LINK]</span></p>
+<div class="box"><strong>Important prototype limitation:</strong> the prototype groups the feedback you paste using word rules, not an AI model, and trial/checkout is simulated. Accuracy on real customer feedback has not been measured. It is intended to communicate the product experience and decisions, not claim a production AI backend.</div>
+</body></html>

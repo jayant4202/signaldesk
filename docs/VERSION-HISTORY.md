@@ -1,0 +1,18 @@
+# Version history
+
+## 0.2.0 (not yet released)
+- **Why:** 0.1.0 followed the first product document. v2 changed the plans, currency, decisions and events, and hosting needed logs, health and trace IDs.
+- **What people get:** a check of their comments before running, themes they can dismiss, four clear outcomes, free saving for 7 days, a PDF brief, and rupee prices that say they are untested.
+- **For the operator:** a Worker replaces static hosting. No secrets, database or cost. See [OPERATIONS](OPERATIONS.md).
+- **Quality:** 29 unit and 98 browser tests pass locally; the browser suite also passes on Cloudflare's local runtime. Lighthouse 100 in every category. Not yet run in CI or live.
+- **Optimised:** trial code, the separate headers file and the CI lockfile workaround removed. Page weight went from about 90 KB to 108 KB uncompressed, for the new features. Unit tests went from 18 to 29.
+- **Known issues:** [ISSUES](ISSUES.md), mainly the limits of word rules.
+- **Rollback:** nothing earlier was ever live. Remove the custom domain. Saved work stays in visitors' browsers. The portfolio is unaffected until its card is added.
+
+## 0.1.0 (24 December 2026, never deployed)
+- **Why:** the original page showed the same answer whatever you typed.
+- **What people get:** real grouping of their own feedback, visible evidence they can correct, and decisions they can keep.
+- **Optimised:** no dependencies and 90 KB in total. A fake wait and invented statistics were removed.
+- **Quality:** 18 unit and 70 browser tests pass locally. Not yet run in CI or on a live address.
+- **Known issues:** see [ISSUES](ISSUES.md), mainly the limits of word rules.
+- **Rollback:** nothing earlier to return to. Remove the custom domain or the portfolio link. Work saved in visitors' browsers stays there until it expires or they delete it.

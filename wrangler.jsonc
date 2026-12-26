@@ -1,0 +1,24 @@
+// Cloudflare Worker for SignalDesk. Hosting contract: portfolio docs/PROTOTYPES.md.
+// No secrets, no database and no paid service. Every variable is documented in docs/SETUP.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "signaldesk",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Watches scripts/, not src/: the build writes into src/generated, and watching that would rebuild for ever.
+  "build": { "command": "node scripts/build.mjs", "watch_dir": "scripts" },
+  // The Worker runs first, so every response gets security headers, a trace ID and a log line.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
+  // The Worker writes its own request line. Cloudflare's invocation logs stay off because they can hold visitor headers.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": false, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+  },
+  // 30 event batches a minute per visitor address, per Cloudflare location.
+  "ratelimits": [{ "name": "EVENTS_LIMIT", "namespace_id": "8814", "simple": { "limit": 30, "period": 60 } }],
+  "routes": [{ "pattern": "signaldesk.apps.jayantgoswami.com", "custom_domain": true }],
+  "vars": { "COLLECT_EVENTS": "true", "MAX_BODY_BYTES": "16384", "MAX_EVENTS_PER_REQUEST": "25" }
+}

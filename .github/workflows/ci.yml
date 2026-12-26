@@ -1,0 +1,80 @@
+# Release gates. A red gate blocks a release once the default branch requires these checks.
+name: CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  WRANGLER_SEND_METRICS: "false"
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Secret scan, unit tests, dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Secret scan (gitleaks, full history)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --verbose --exit-code 1 .
+      - run: npm run test:unit
+      - run: npm ci
+      - run: npm run audit
+      - name: Worker bundle check (no upload)
+        run: npx wrangler deploy --dry-run --outdir dist
+      - name: Generated files are not committed
+        run: test -z "$(git ls-files node_modules dist src/generated playwright-report test-results .lighthouseci)"
+
+  sast:
+    name: Static analysis (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: { image: semgrep/semgrep }
+    steps:
+      - uses: actions/checkout@v7
+      - run: semgrep scan --config p/javascript --config p/secrets --config p/security-audit --severity ERROR --error --metrics off src public scripts
+
+  e2e:
+    name: Browser tests and accessibility (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: mobile-chrome, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: mobile-safari, browser: webkit }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with: { name: "playwright-${{ matrix.project }}", path: playwright-report, retention-days: 14 }
+
+  lighthouse:
+    name: Lighthouse budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run lighthouse

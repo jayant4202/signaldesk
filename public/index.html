@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SignalDesk: from customer comments to product decisions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Paste customer feedback, see the recurring problems with the comments behind them, and decide what to look into next.">
+<meta name="theme-color" content="#142b3b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#input" id="brand">signal<b>desk</b></a>
+  <span class="workspace" id="workspace"></span>
+  <nav aria-label="Main">
+    <button type="button" class="link" id="nav-saved">Saved</button>
+    <button type="button" class="link" id="nav-plans">Plans</button>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <noscript><p class="note">SignalDesk needs JavaScript. It runs in your browser, so the comments you paste are never sent anywhere.</p></noscript>
+  <ol class="steps" id="steps" aria-label="Progress">
+    <li>Add feedback</li><li>Review signals</li><li>Decide</li>
+  </ol>
+
+  <section id="view-input" hidden>
+    <div class="hero">
+      <h1 tabindex="-1">Turn customer noise into your next best product move.</h1>
+      <p>Paste comments from calls, tickets or reviews. SignalDesk groups the recurring problems, shows the comments behind each one, and suggests what to ask next.</p>
+    </div>
+    <form class="panel" id="form" novalidate>
+      <div class="row">
+        <label for="feedback"><strong>Customer feedback</strong><span>One comment per line</span></label>
+        <div class="tools">
+          <button type="button" class="link" id="use-sample">Use sample</button>
+          <button type="button" class="link" id="clear">Clear</button>
+        </div>
+      </div>
+      <textarea id="feedback" rows="10" spellcheck="false" aria-describedby="count privacy"></textarea>
+      <p class="error" id="error" role="alert"></p>
+      <div class="row end">
+        <p class="quiet" id="count"></p>
+        <button class="primary" id="analyse">Find product signals</button>
+      </div>
+      <details id="preview"><summary>Check comments before you run</summary><ul class="preview" id="preview-list"></ul></details>
+      <p class="quiet" id="privacy">Your text stays in this browser. Emails, UPI IDs, PANs, card and phone numbers are masked. Names aren’t, so remove them first.</p>
+    </form>
+  </section>
+
+  <section id="view-results" hidden></section>
+  <section id="view-saved" hidden></section>
+</main>
+<footer class="foot">
+  <p>Demo. Grouping uses word rules, not an AI model. Checkout is simulated. <span id="version"></span></p>
+  <div class="tools">
+    <button type="button" class="link" id="show-privacy">Privacy</button>
+    <button type="button" class="link" id="show-events">Event log</button>
+    <button type="button" class="link" id="wipe">Delete my data</button>
+  </div>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<section id="print" hidden></section>
+<p class="toast" id="toast" role="status"></p>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

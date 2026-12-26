@@ -1,0 +1,14 @@
+.DS_Store
+node_modules
+.wrangler/
+dist/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.log
+.claude/
+src/generated/
+playwright-report/
+test-results/
+.lighthouseci/

@@ -1,0 +1,28 @@
+{
+  "name": "signaldesk",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Turns pasted customer feedback into themes with the comments behind them, and records what the team decides.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "dev": "wrangler dev",
+    "test": "npm run test:unit",
+    "test:unit": "node scripts/build.mjs && node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun",
+    "pdf": "node scripts/make-pdf.mjs",
+    "audit": "npm audit --audit-level=critical",
+    "smoke": "bash scripts/smoke.sh https://signaldesk.apps.jayantgoswami.com"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
+    "wrangler": "4.171.1"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

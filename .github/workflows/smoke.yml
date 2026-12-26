@@ -1,0 +1,38 @@
+# After every push to the default branch: wait until production reports this commit, then run the live checks.
+# Also runs daily. It uses the workers.dev address (same Worker), because the domain's bot protection
+# challenges GitHub's machines. Set the repository variable SMOKE_BASE_URL after the first deploy.
+name: Production smoke test
+on:
+  push:
+    branches: [signaldesk-main]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    if: vars.SMOKE_BASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE: ${{ vars.SMOKE_BASE_URL }}
+      SITE_HOST: ${{ vars.SITE_HOST || 'signaldesk.apps.jayantgoswami.com' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for Cloudflare to deploy this commit
+        run: |
+          # A deploy reaches locations one by one, so wait for five matching answers in a row.
+          same=0
+          for i in $(seq 1 90); do
+            live=$(curl -sS --max-time 10 "$BASE/api/health" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
+            if [[ -n "$live" && "$GITHUB_SHA" == "$live"* ]]; then same=$((same + 1)); else same=0; fi
+            [[ "$same" -ge 5 ]] && exit 0
+            if [[ "$same" -gt 0 ]]; then sleep 3; else sleep 10; fi
+          done
+          echo "::error::Production didn't report $GITHUB_SHA in 15 minutes. Check the deployment in Cloudflare."
+          exit 1
+      - run: bash scripts/smoke.sh "$BASE"
