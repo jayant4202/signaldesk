@@ -116,7 +116,7 @@ test('U16 dictionary is well formed', () => {
 });
 test('U17 3,000 random inputs: every comment once, every highlight exact, counts add up', () => {
   let seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n;
-  const bits = [...C.themes.flatMap(t => t.terms.map(([w]) => w.replace('*', 'ing'))), 'love', 'but', '’', '<b>', '日本', '🙂', 'jo@x.io', '=1', 'zebra', 'walnut', '4242424242424242'];
+  const bits = [...C.themes.flatMap(t => t.terms.map(([w]) => w.replaceAll('*', 'ing'))), 'love', 'but', '’', '<b>', '日本', '🙂', 'jo@x.io', '=1', 'zebra', 'walnut', '4242424242424242'];
   for (let i = 0; i < 3000; i++) {
     const r = run(Array.from({ length: 5 + rnd(20) }, (_, k) => k + ' ' + Array.from({ length: 1 + rnd(8) }, () => bits[rnd(bits.length)]).join(' ')));
     assert.ok(r.ok);
@@ -166,4 +166,82 @@ test('U22 plans match the product document v2', () => {
   assert.deepEqual(raw.plans.slice(0, 3).map(p => p.history), [7, 30, 90]);
   assert.deepEqual(raw.decisions.map(d => d.id), ['validate', 'accept', 'defer', 'reject']);
   assert.equal(raw.version, require('../../package.json').version);
+});
+
+/* ---------- 0.3.0 ---------- */
+test('U23 masking survives odd spaces, invisible characters and other digits, and leaves dates alone', () => {
+  for (const [given, want] of [['98765\u00a043210', '[number]'], ['98765\u200b43210', '[number]'], ['९८७६५४३२१०', '[number]'], ['４２４２４２４２４２４２４２４２', '[card]'], ['jo＠acme.com', '[email]'], ['27ABCDE1234F1Z5', '[pan]'],
+    ['2026-12-24 10:30', '2026-12-24 10:30'], ['2024 2025 2026', '2024 2025 2026']]) assert.equal(E.mask(given).text, want);
+});
+test('U24 invisible and direction-changing characters are removed from comments', () => {
+  assert.equal(run(['ex\u200bport csv', 'slow \u202eevil', 'a1', 'b1', 'c1']).comments.slice(0, 2).map(c => c.text).join('|'), 'export csv|slow evil');
+});
+test('U25 a denied complaint is not a complaint, but a "but" is kept for a person to read', () => {
+  const r = run(['The app never crashes', 'Not slow at all', 'It crashes daily', 'It never crashes but the menu is odd', 'zz']);
+  assert.deepEqual(r.themes.map(t => [t.id, t.mentions]), [['reliability', 1]]);
+  assert.deepEqual(r.aside.map(a => a.why), ['praise', 'praise', 'unmatched', 'unmatched']);
+});
+test('U26 repeats ignore end punctuation and case', () => {
+  assert.equal(run(['Export it', 'export it.', 'Export it!', 'a', 'b', 'c', 'd']).duplicates, 2);
+});
+test('U27 moves and merges never lose or double a comment', () => {
+  let r = run(sample);
+  r = E.move(r, 'C1', 'new', C); r = E.move(r, 'C2', 'own-C1', C); r = E.move(r, 'C1', 'new', C);
+  assert.equal(new Set(r.themes.map(t => t.id)).size, r.themes.length);
+  r = E.alsoCount(r, 'C2', 'reporting', C);
+  assert.equal(r.themes.filter(t => t.evidence.some(e => e.id === 'C2')).length, 2);
+  r = E.merge(r, 'own-C1', 'reporting', C);
+  const main = r.themes.flatMap(t => t.evidence.filter(e => !e.also).map(e => e.id)).concat(r.aside.map(a => a.id)).sort();
+  assert.deepEqual(main, r.comments.map(c => c.id).sort());
+  assert.equal(E.merge(r, 'export', 'export', C), r);
+});
+test('U28 decisions, names, moves and dismissals carry over when feedback is edited', () => {
+  let before = E.move(run(sample), 'C8', 'new', C);
+  before = E.dismiss(before, 'access', true, C);
+  before.themes.find(t => t.id === 'export').label = 'Exports'; before.themes.find(t => t.id === 'export').renamed = true;
+  const decisions = { export: { status: 'accept' }, 'own-C8': { status: 'defer' }, access: { status: 'reject' } };
+  const same = E.carry(before, decisions, run('A new first line\n' + sample), C);
+  assert.equal(same.lost, 0);
+  assert.deepEqual(same.decisions, decisions);
+  assert.equal(same.result.themes.find(t => t.id === 'export').label, 'Exports');
+  assert.equal(same.result.themes.find(t => t.id === 'access').dismissed, true);
+  assert.deepEqual(same.result.themes.find(t => t.id === 'own-C8').evidence.map(e => e.id), ['C9']);
+  const other = E.carry(before, decisions, run(['Login fails', 'It crashes', 'Too expensive', 'Search is bad', 'So slow']), C);
+  assert.equal(other.lost, 3);
+  assert.deepEqual(other.decisions, {});
+});
+test('U29 only a person may place a comment without matching words', () => {
+  const comments = run(sample).comments, bad = { id: 'x', label: 'X', evidence: [{ id: 'C1', hits: [], moved: true }, { id: 'C2', hits: [], also: true }] };
+  const r = E.finish(comments, { themes: [bad], aside: [null, { id: 'C99' }] }, C, {});
+  assert.equal(r.themes.length, 0);
+  assert.equal(r.aside.length, comments.length);
+});
+test('U30 a comment cannot add HTML or links to the brief', () => {
+  const md = E.toBrief(run(['export <script>x</script>', 'export \\<img src=x>', 'export [x](javascript:x)', 'slow a', 'slow b']), {}, { status: {}, checks: {} }, 'today');
+  assert.doesNotMatch(md, /(?<!\\)(?:\\\\)*<[a-z/]/i);
+  assert.doesNotMatch(md, /\]\(/);
+});
+test('U31 random input never breaks a rule: every comment is in one main place, every quote is real', () => {
+  let seed = 42;
+  const next = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+  const bits = ['export', 'slow', 'never', 'crash', '=1+1', '<b>', '\u202e', '\u00a0', '98765 43210', 'jo@x.io', '日本', '🙂', '__proto__', 'constructor', '"', '- ', '* ', '\\', '\t', 'login', 'but', '.', '9'.repeat(30), 'x'.repeat(90)];
+  for (let i = 0; i < 400; i++) {
+    const text = Array.from({ length: 1 + next(30) }, () => Array.from({ length: next(9) }, () => bits[next(bits.length)]).join(next(4) ? ' ' : '')).join(['\n', '\r\n', '\u2028'][next(3)]);
+    let r = run(text);
+    if (!r.ok) continue;
+    for (let j = 0; j < 4; j++) {
+      const id = r.comments[next(r.comments.length)].id, t = r.themes[next(r.themes.length || 1)]?.id;
+      r = [() => E.move(r, id, 'new', C), () => E.move(r, id, t || 'aside', C), () => t ? E.alsoCount(r, id, t, C) : r, () => t ? E.merge(r, r.themes[0].id, t, C) : r][next(4)]();
+    }
+    const main = r.themes.flatMap(t => t.evidence.filter(e => !e.also).map(e => e.id)).concat(r.aside.map(a => a.id)).sort();
+    assert.deepEqual(main, r.comments.map(c => c.id).sort(), JSON.stringify(text));
+    assert.doesNotMatch(JSON.stringify(r), /98765 43210|jo@x\.io/);
+    E.toCsv(r, {}); E.toBrief(r, {}, { status: {}, checks: {} }, 'd');
+  }
+});
+test('U32 the two light themes in the stylesheet are identical', async () => {
+  const css = await (await import('node:fs/promises')).readFile(new URL('../../public/styles.css', import.meta.url), 'utf8');
+  const [light, system, print] = [/^:root\[data-theme=light\]\{([^}]+)\}/m, /:root\[data-theme=system\]\{([^}]+)\}/, /:root:root:root\{([^}]+)\}/].map(re => css.match(re)[1]);
+  assert.equal(system, light);
+  assert.equal(print, light);
 });

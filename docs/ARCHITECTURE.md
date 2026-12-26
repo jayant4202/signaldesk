@@ -18,12 +18,15 @@ app.js (screens, decisions, events)
        check    checker: verify against the source text
        recommend  most frequent recurring theme, a tie, or nothing
   -> store.js   settings (localStorage), saved analyses (IndexedDB, encrypted)
+theme.js        theme picker, runs before the page is drawn, no dependencies
 config.js       every price, limit, flag, sample and dictionary term
 ```
 
 **Maker.** Scores each comment against the theme dictionary and puts it in its single best theme. Leftovers that share a word become "Mentions of ..." groups. Praise without a need is set aside. Nothing is padded to reach three themes.
 
-**Checker.** Doesn't trust the maker. It confirms each comment exists, each highlighted phrase appears at that exact position and no comment is counted twice. It drops what fails, rejects themes left empty, counts mentions itself and accounts for every comment. It runs again after every manual move or dismissal. A malformed draft loses its bad parts; the page keeps working.
+**Checker.** Doesn't trust the maker. It confirms each comment exists, each highlighted phrase appears at that exact position and no comment is counted twice, unless a person asked for it. It drops what fails, rejects themes left empty, counts mentions itself and accounts for every comment. It runs again after every move, merge or dismissal. Only a person's change may place a comment without matching words. A malformed draft loses its bad parts; the page keeps working.
+
+**Editing and running again.** `carry()` matches comments by their text. A theme that still holds at least one of the same comments keeps its decision, name, moves and dismissal. The app asks first if a decision would be lost.
 
 **Changing provider.** `parse()` prepares comments and `finish(comments, draft)` checks any draft. A model can replace `make()` between them without touching the screens.
 
@@ -38,7 +41,7 @@ config.js       every price, limit, flag, sample and dictionary term
 `analyse(text, config)` returns `{ ok: false, error: { code } }` or:
 ```
 { ok, duplicates, masked, comments: [{ id, text }],
-  themes: [{ id, label, outcome, questions, basis, mentions, level, dismissed?, evidence: [{ id, hits: [{ start, end, text }], moved? }] }],
+  themes: [{ id, label, outcome, questions, basis, mentions, level, dismissed?, evidence: [{ id, hits: [{ start, end, text }], moved?, also? }] }],
   aside: [{ id, why }], next: { kind, ids }, thin, checks: { claims, dropped, rejected } }
 ```
 

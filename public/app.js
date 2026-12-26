@@ -10,6 +10,7 @@
   const day = at => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(at);
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
 
+  let saving = false;
   const state = { result: null, source: '', decisions: {}, open: new Set(), renaming: null, record: null, dirty: true, seen: new Set() };
 
   /* ---------- small helpers ---------- */
@@ -63,9 +64,9 @@
 
   /* ---------- views ---------- */
   const VIEWS = ['input', 'results', 'saved'];
-  function show(view, focus = true) {
+  function show(view, focus = true, replace = false) {
     if (!VIEWS.includes(view) || (view === 'results' && !state.result)) view = 'input';
-    if (location.hash !== '#' + view) history.pushState(null, '', '#' + view);
+    if (location.hash !== '#' + view) history[replace ? 'replaceState' : 'pushState'](null, '', '#' + view);
     for (const v of VIEWS) $('view-' + v).hidden = v !== view;
     const decided = Object.keys(state.decisions).length > 0, at = view === 'results' ? (decided ? 2 : 1) : 0;
     $('steps').hidden = view === 'saved';
@@ -75,8 +76,23 @@
     if (view === 'saved') renderSaved();
     if (focus) { window.scrollTo(0, 0); $('view-' + view).querySelector('h1')?.focus({ preventScroll: true }); }
   }
-  const route = () => { if (location.hash !== '#main') show(location.hash.slice(1), false); };
+  /* Replaces the address rather than adding one, or the back button could never leave the site. */
+  const route = () => {
+    if (location.hash === '#main') return;
+    if (dialog.open) { onClosed = null; dialog.close(); }
+    show(location.hash.slice(1), false, true);
+  };
   window.addEventListener('popstate', route);
+
+  /* Decisions are the work a person can't get back by running again. */
+  const unsaved = () => state.dirty && Object.keys(state.decisions).length > 0;
+  function guard(message, then) {
+    if (!unsaved()) return then();
+    openDialog('Discard your decisions?', [h('p', {}, message), h('div', { class: 'actions' },
+      button('Discard and continue', 'primary', () => { onClosed = then; dialog.close(); }, { id: 'confirm-discard' }), button('Keep working', 'secondary', () => dialog.close()))]);
+  }
+  const NOT_SAVED = 'They are not saved. Choose Save analysis first if you want to keep them.';
+  window.addEventListener('beforeunload', e => { if (unsaved()) e.preventDefault(); });
 
   /* ---------- step 1: input ---------- */
   const sampleText = C.sample.join('\n');
@@ -90,15 +106,17 @@
   function renderPreview() {
     if (!$('preview').open) return;
     const items = E.preview($('feedback').value, C.limits), shown = items.slice(0, C.limits.maxComments);
+    const change = (text, event, focusAt) => {
+      $('feedback').value = text;
+      inputError('');
+      updateCount();
+      track(event);
+      const next = $('preview-list').querySelectorAll('.remove');
+      (next[Math.min(focusAt, next.length - 1)] || $('feedback')).focus();
+    };
     $('preview-list').replaceChildren(...shown.map((item, i) => h('li', {}, h('span', {}, item.text.slice(0, C.limits.commentChars), item.problem && h('span', { class: 'why' }, PROBLEMS[item.problem])),
-      button('Remove', 'link', () => {
-        $('feedback').value = E.removeLine($('feedback').value, item.line);
-        inputError('');
-        updateCount();
-        track('comment_removed');
-        const next = $('preview-list').querySelectorAll('button');
-        (next[Math.min(i, next.length - 1)] || $('feedback')).focus();
-      }, { 'aria-label': 'Remove comment ' + (i + 1) }))),
+      h('div', { class: 'tools' }, i > 0 && button('Join to above', 'link', () => change(E.joinLine($('feedback').value, item.line), 'comment_joined', i - 1), { 'aria-label': 'Join to above, comment ' + (i + 1) }),
+        button('Remove', 'link remove', () => change(E.removeLine($('feedback').value, item.line), 'comment_removed', i), { 'aria-label': 'Remove comment ' + (i + 1) })))),
       items.length > shown.length ? h('li', { class: 'quiet' }, 'And ' + (items.length - shown.length) + ' more, over the limit of ' + C.limits.maxComments) : '',
       items.length ? '' : h('li', { class: 'quiet' }, 'No comments yet'));
   }
@@ -124,11 +142,19 @@
     trace = newId();
     track('analysis_started', { sample });
     if (!result.ok) return inputError(ERRORS[result.error.code](result.error), result.error.code);
+    /* The same feedback after an edit keeps the decisions, names and moves that still have their comments. */
+    const kept = state.result ? E.carry(state.result, state.decisions, result, C) : { result, decisions: {}, lost: 0 };
+    const finish = () => showNew(kept, text, sample, latency);
+    if (kept.lost) guard(plural(kept.lost, 'decision') + ' no longer ' + (kept.lost === 1 ? 'has' : 'have') + ' any of the same comments. ' + NOT_SAVED, finish); else finish();
+  }
+  function showNew({ result, decisions, lost }, text, sample, latency) {
+    const carried = Object.keys(decisions).length;
     if (!sample) S.setPrefs({ month: month(), used: used() + 1 });
-    Object.assign(state, { result, source: text, decisions: {}, open: new Set(), renaming: null, record: null, dirty: true, seen: new Set() });
+    Object.assign(state, { result, source: text, decisions, open: new Set(), renaming: null, record: null, dirty: true, seen: new Set() });
     track('analysis_completed', { comments: result.comments.length, themes: result.themes.length, aside: result.aside.length, masked: result.masked,
-      dropped: result.checks.dropped, latency_ms: latency, cost_inr: 0, since_landing_ms: Math.round(performance.now() - started) });
+      dropped: result.checks.dropped, latency_ms: latency, cost_inr: 0, carried, since_landing_ms: Math.round(performance.now() - started) });
     show('results');
+    if (carried || lost) toast([carried && 'Kept ' + plural(carried, 'decision'), lost && 'dropped ' + lost].filter(Boolean).join(', '));
   }
 
   /* ---------- step 2: results ---------- */
@@ -143,23 +169,40 @@
     }
     return [...out, text.slice(at)];
   }
-  function mover(id, themeId) {
-    const options = state.result.themes.filter(t => t.id !== themeId && !t.dismissed).map(t => h('option', { value: t.id }, t.label));
+  /* Drops decisions whose theme is gone after a change. */
+  const prune = () => { for (const key of Object.keys(state.decisions)) if (!state.result.themes.some(t => t.id === key)) delete state.decisions[key]; };
+  function mover(id, themeId, also) {
+    const others = state.result.themes.filter(t => !t.dismissed && !t.evidence.some(e => e.id === id)), key = 'move-' + id + (also ? '-' + themeId : '');
+    const option = prefix => t => h('option', { value: prefix + t.id }, t.label);
     return h('label', { class: 'move' }, h('span', {}, 'Move ' + id + ' to '),
-      h('select', { id: 'move-' + id, onchange: e => {
-        const target = e.target.value;
-        if (!target) return;
-        state.result = E.move(state.result, id, target, C);
-        for (const key of Object.keys(state.decisions)) if (!state.result.themes.some(t => t.id === key)) delete state.decisions[key];
-        track('evidence_moved', { to: target === 'aside' ? 'aside' : target === 'new' ? 'new' : 'theme' });
-        const home = state.result.themes.find(t => t.evidence.some(x => x.id === id));
-        if (home) state.open.add(home.id); else state.open.add('aside');
-        changed('move-' + id);
-        toast(home ? id + ' moved to ' + home.label : id + ' set aside');
-      } }, h('option', { value: '' }, 'Choose'), options, themeId && h('option', { value: 'aside' }, 'Set aside'), h('option', { value: 'new' }, 'A new theme')));
+      h('select', { id: key, onchange: e => {
+        const value = e.target.value, extra = value.startsWith('also:'), target = extra ? value.slice(5) : value, had = new Set(state.result.themes.map(t => t.id));
+        if (!value) return;
+        state.result = extra ? E.alsoCount(state.result, id, target, C) : E.move(state.result, id, target, C, themeId || undefined);
+        prune();
+        track('evidence_moved', { to: extra ? 'also' : target === 'aside' ? 'aside' : target === 'new' ? 'new' : 'theme' });
+        const home = state.result.themes.find(t => target === 'new' ? !had.has(t.id) : t.id === target);
+        state.open.add(home ? home.id : 'aside');
+        changed(document.getElementById('move-' + id) ? 'move-' + id : 'move-' + id + '-' + target);
+        toast(home ? id + (extra ? ' also counted in ' : ' moved to ') + home.label : id + (also ? ' removed from this theme' : ' set aside'));
+      } }, h('option', { value: '' }, 'Choose'), others.map(option('')), themeId && h('option', { value: 'aside' }, also ? 'Out of this theme' : 'Set aside'), h('option', { value: 'new' }, 'A new theme'),
+      themeId && others.length > 0 && h('optgroup', { label: 'Also count it in' }, others.map(option('also:')))));
+  }
+  function merger(t) {
+    const others = state.result.themes.filter(x => x.id !== t.id && !x.dismissed);
+    return others.length > 0 && h('label', { class: 'merge' }, h('span', {}, 'Merge this theme into '), h('select', { id: 'merge-' + t.id, onchange: e => {
+      const into = others.find(x => x.id === e.target.value);
+      if (!into) return;
+      state.result = E.merge(state.result, t.id, into.id, C);
+      if (state.decisions[t.id] && !state.decisions[into.id]) state.decisions[into.id] = state.decisions[t.id];
+      prune();
+      track('theme_merged', { mentions: state.result.themes.find(x => x.id === into.id).mentions });
+      changed('name-' + into.id);
+      toast(t.label + ' merged into ' + into.label);
+    } }, h('option', { value: '' }, 'Choose'), others.map(x => h('option', { value: x.id }, x.label))));
   }
   const quote = (e, themeId, movable, why) => h('li', {}, h('span', { class: 'cid' }, e.id),
-    h('div', {}, marked(textOf(e.id), e.hits || []), e.moved && h('span', { class: 'why' }, 'Placed here by you'), why && h('span', { class: 'why' }, why)), movable && mover(e.id, themeId));
+    h('div', {}, marked(textOf(e.id), e.hits || []), e.moved && h('span', { class: 'why' }, e.also ? 'Also counted here by you' : 'Placed here by you'), why && h('span', { class: 'why' }, why)), movable && mover(e.id, themeId, e.also));
 
   function disclosure(id, label, kids) {
     return h('details', { id: 'more-' + id, open: state.open.has(id), ontoggle: e => {
@@ -178,7 +221,7 @@
     const close = save => {
       const value = E.mask($('rename').value.trim()).text;
       state.renaming = null;
-      if (save && value && value !== t.label) { t.label = value; track('theme_renamed'); changed('rename-' + t.id); }
+      if (save && value && value !== t.label) { Object.assign(t, { label: value, renamed: true }); track('theme_renamed'); changed('rename-' + t.id); }
       else { renderResults(); $('rename-' + t.id).focus(); }
     };
     return h('form', { class: 'rename', onsubmit: e => { e.preventDefault(); close(true); }, onkeydown: e => { if (e.key === 'Escape') close(false); } },
@@ -201,7 +244,7 @@
         h('span', { class: 'level' }, t.level === 'recurring' ? 'Recurring' : 'One comment, not a pattern')),
       h('ul', { class: 'quotes' }, t.evidence.slice(0, C.synthesis.quotesShown).map(e => quote(e, t.id))),
       h('p', { class: 'guess' }, h('span', {}, 'Possible outcome, still a guess: '), t.outcome),
-      disclosure(t.id, t.mentions === 1 ? 'Check or move this comment' : 'Check or move all ' + t.mentions + ' comments', h('ul', { class: 'quotes' }, t.evidence.map(e => quote(e, t.id, true)))),
+      disclosure(t.id, t.mentions === 1 ? 'Check or move this comment' : 'Check or move all ' + t.mentions + ' comments', [h('ul', { class: 'quotes' }, t.evidence.map(e => quote(e, t.id, true))), merger(t)]),
       h('div', { class: 'verdict' }, h('p', {}, d ? [h('strong', {}, STATUS[d.status]), d.reason ? ': ' + d.reason : ''] : h('span', { class: 'quiet' }, 'Not decided')),
         button(d ? 'Change' : 'Decide', d ? 'link' : 'secondary', () => openDecision(t), { id: 'decide-' + t.id, 'aria-label': (d ? 'Change decision on ' : 'Decide on ') + t.label })));
   }
@@ -237,7 +280,7 @@
     $('view-results').replaceChildren(
       h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: '-1' }, plural(n, 'theme') + ' in ' + plural(total, 'comment')),
         h('p', {}, [(total - r.aside.length) + ' placed in a theme, ' + r.aside.length + ' set aside.' + (dismissed.length ? ' ' + plural(dismissed.length, 'theme') + ' dismissed.' : ''), ...notes].join(' '))),
-      h('div', { class: 'tools' }, button('Edit feedback', 'secondary', () => show('input')), button('Start new', 'link', startNew))),
+      h('div', { class: 'tools' }, button('Edit feedback', 'secondary', () => show('input')), button('Start new', 'link', () => guard(NOT_SAVED, startNew)))),
       r.thin ? h('p', { class: 'note' }, 'This is a thin sample. Treat these themes as leads and add more comments if you can.') : '',
       h('div', { class: 'results' },
         h('div', { class: 'stack' }, active.map(themeCard),
@@ -249,6 +292,8 @@
   }
   function changed(focusId) {
     state.dirty = true;
+    /* Browsers report an opened panel a moment late, so a quick change would close it again. */
+    for (const panel of $('view-results').querySelectorAll('details[open]')) state.open.add(panel.id.replace('more-', ''));
     show('results', false);
     (document.getElementById(focusId) || $('view-results').querySelector('h1')).focus({ preventScroll: true });
   }
@@ -271,8 +316,11 @@
     $('dialog-title').focus();
   }
   dialog.addEventListener('close', () => { const f = onClosed; onClosed = null; f?.(); });
+  /* Closes on a click outside, but not when a text selection inside merely ends outside. */
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', e => { pressedOutside = e.target === dialog; });
   dialog.addEventListener('click', e => {
-    if (e.target !== dialog) return;
+    if (e.target !== dialog || !pressedOutside) return;
     const b = dialog.getBoundingClientRect();
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
   });
@@ -343,11 +391,13 @@
   }
   /* The browser's print window saves it as a PDF, so no PDF library is needed. */
   function printBrief() {
+    if (typeof window.print !== 'function') return toast('This browser can’t print. Use Download brief instead.');
     const r = state.result, line = e => h('li', {}, e.id + ': ' + textOf(e.id)), page = $('print'), title = document.title;
     page.replaceChildren(h('h1', {}, 'Decision brief'), h('p', {}, day(Date.now()) + '. Based on ' + r.comments.length + ' customer comments. Mentions show how often something came up in this sample. They do not show business impact.'),
       ...r.themes.filter(t => !t.dismissed).map(t => { const d = state.decisions[t.id]; return h('section', {}, h('h2', {}, t.label),
         h('p', {}, h('strong', {}, d ? STATUS[d.status] : 'Not decided'), d?.reason ? ': ' + d.reason : '', '. ' + t.mentions + ' of ' + r.comments.length + ' comments' + (t.level === 'single' ? ', not a pattern' : '') + '.'),
         d?.checked.length ? h('p', {}, 'Checked first: ' + d.checked.map(k => CHECKS[k]).join(', ')) : '', h('h3', {}, 'Evidence'), h('ul', {}, t.evidence.map(line)), h('h3', {}, 'Questions to ask'), h('ul', {}, t.questions.map(q => h('li', {}, q)))); }),
+      ...r.themes.filter(t => t.dismissed).map(t => h('section', {}, h('h2', {}, 'Dismissed: ' + t.label), h('ul', {}, t.evidence.map(line)))),
       r.aside.length ? h('section', {}, h('h2', {}, 'Set aside'), h('ul', {}, r.aside.map(line))) : '');
     page.hidden = false;
     document.body.classList.add('printing');
@@ -361,24 +411,29 @@
     catch { toast('Your browser blocked copying. Use Download brief instead.'); }
   }
   async function save() {
-    const record = { id: state.record?.id || newId(), at: Date.now(), title: state.result.themes.slice(0, 2).map(t => t.label).join(', ') || 'No themes', result: state.result, decisions: state.decisions, source: E.mask(state.source).text };
+    if (saving) return; // a double click must not save twice
+    saving = true;
+    const before = JSON.stringify([state.result, state.decisions]), current = state.result;
+    const record = { id: state.record?.id || newId(), at: Date.now(), title: state.result.themes.slice(0, 2).map(t => t.label).join(', ') || 'No themes', result: state.result, decisions: { ...state.decisions }, source: E.mask(state.source).text };
     try {
       if (!S.available()) throw new Error('blocked');
       await S.save(record, plan());
-      Object.assign(state, { record, dirty: false });
-      track('analysis_saved', { decisions: Object.keys(state.decisions).length });
-      renderResults();
-      $('print-brief')?.focus();
+      track('analysis_saved', { decisions: Object.keys(record.decisions).length });
+      /* Work may have changed or closed while it was being saved. */
+      if (current && state.result && record.result.comments === state.result.comments) {
+        Object.assign(state, { record, dirty: JSON.stringify([state.result, state.decisions]) !== before });
+        if (!$('view-results').hidden) { renderResults(); $('print-brief')?.focus(); }
+      }
       toast('Saved in this browser for ' + plan().history + ' days');
     } catch (error) {
       if (error.message === 'full' && nextPlan()) return openPlans('history', save);
       track('error_shown', { code: 'save' });
       toast(error.message === 'full' ? 'You have ' + plan().maxSaved + ' saved analyses. Delete one to make room.' : 'This browser blocks storage, so it can’t be saved. Download the brief instead.');
-    }
+    } finally { saving = false; }
   }
 
   async function renderSaved() {
-    const view = $('view-saved'), title = () => h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: '-1' }, 'Saved analyses'), h('p', {}, 'Encrypted in this browser. New ones are deleted after ' + plan().history + ' days on the ' + plan().name + ' plan.')), button('New analysis', 'secondary', startNew));
+    const view = $('view-saved'), title = () => h('div', { class: 'head' }, h('div', {}, h('h1', { tabindex: '-1' }, 'Saved analyses'), h('p', {}, 'Encrypted in this browser. New ones are deleted after ' + plan().history + ' days on the ' + plan().name + ' plan.')), button('New analysis', 'secondary', () => guard(NOT_SAVED, startNew)));
     view.replaceChildren(title());
     let found;
     try { if (!S.available()) throw new Error('blocked'); found = await S.list(plan(), Date.now()); }
@@ -389,7 +444,7 @@
     if (unreadable) view.append(h('p', { class: 'note' }, plural(unreadable, 'saved analysis', 'saved analyses') + ' couldn’t be read.'));
     if (!records.length) { view.append(h('div', { class: 'panel' }, h('h2', {}, 'Nothing saved yet'), h('p', { class: 'quiet' }, 'Run an analysis, then choose Save analysis.'))); return; }
     /* North star: decisions with evidence in the last 7 days. */
-    const week = records.flatMap(r => r.result.themes.filter(t => !t.dismissed && r.decisions[t.id]?.at > Date.now() - 7 * 864e5)).length;
+    const week = new Set(records.flatMap(r => r.result.themes.filter(t => !t.dismissed && r.decisions[t.id]?.at > Date.now() - 7 * 864e5).map(t => t.id + r.decisions[t.id].at))).size; // a decision carried into a second save counts once
     view.append(h('p', { id: 'week' }, h('strong', {}, plural(week, 'decision')), ' backed by evidence in the last 7 days.'));
     const items = h('ul', { class: 'saved' }), status = h('p', { class: 'quiet', role: 'status' });
     const text = r => [r.title, ...r.result.themes.map(t => t.label), ...r.result.comments.map(c => c.text), ...Object.values(r.decisions).map(d => d.reason)].join(' ').toLowerCase();
@@ -397,21 +452,24 @@
       const hits = records.filter(r => text(r).includes(query.trim().toLowerCase()));
       status.textContent = hits.length ? plural(hits.length, 'analysis', 'analyses') : 'No matches. Try another word.';
       items.replaceChildren(...hits.map(r => h('li', { class: 'panel' }, h('div', {}, h('h2', {}, r.title), h('p', { class: 'quiet' }, day(r.at) + '. ' + plural(r.result.comments.length, 'comment') + ', ' + plural(Object.keys(r.decisions).length, 'decision') + '.')),
-        h('div', { class: 'tools' }, button('Open', 'secondary', () => {
+        h('div', { class: 'tools' }, button('Open', 'secondary', () => guard(NOT_SAVED, () => {
           Object.assign(state, { result: r.result, decisions: r.decisions, source: r.source, record: r, dirty: false, open: new Set(), renaming: null, seen: new Set() });
           $('feedback').value = r.source;
           show('results');
-        }, { 'aria-label': 'Open ' + r.title }), button('Delete', 'link', async () => {
-          await S.remove(r.id);
+        }), { 'aria-label': 'Open ' + r.title }), button('Delete', 'link', () => confirmDelete(r.title, async () => {
+          try { await S.remove(r.id); } catch { return toast('That couldn’t be deleted. Please try again.'); }
           if (state.record?.id === r.id) Object.assign(state, { record: null, dirty: true });
           toast('Deleted');
           await renderSaved();
           view.querySelector('h1').focus();
-        }, { 'aria-label': 'Delete ' + r.title })))));
+        }), { 'aria-label': 'Delete ' + r.title })))));
     };
     view.append(h('label', { class: 'field' }, h('strong', {}, 'Search'), h('input', { type: 'search', id: 'search', oninput: e => fill(e.target.value) })), status, items);
     fill('');
   }
+
+  const confirmDelete = (title, then) => openDialog('Delete this analysis?', [h('p', {}, '“' + title + '” and its decisions will be deleted from this browser. It can’t be undone.'),
+    h('div', { class: 'actions' }, button('Delete', 'primary', () => { onClosed = then; dialog.close(); }, { id: 'confirm-delete' }), button('Keep it', 'secondary', () => dialog.close()))]);
 
   /* ---------- footer tools ---------- */
   function openEvents() {
@@ -430,9 +488,9 @@
       h('div', { class: 'actions' }, button('Delete my data', 'secondary', openWipe))]);
   }
   function openWipe() {
-    openDialog('Delete everything?', [h('p', {}, 'This deletes saved analyses, your plan, your analysis count and your anonymous ID from this browser. It can’t be undone.'),
+    openDialog('Delete everything?', [h('p', {}, 'This deletes saved analyses, your plan, your analysis count and your anonymous ID from this browser. Your theme choice stays. It can’t be undone.'),
       h('div', { class: 'actions' }, button('Delete my data', 'primary', async () => {
-        try { await S.wipe(); } catch { toast('Some data couldn’t be deleted. Clear this site’s data in your browser settings.'); return; }
+        try { await S.wipe(); } catch { dialog.close(); toast('Some data couldn’t be deleted. Clear this site’s data in your browser settings.'); return; }
         events.length = queue.length = 0;
         S.setPrefs({ workspace: newId(), seen: Date.now() });
         onClosed = () => { startNew(); useSample(); toast('Your data was deleted'); };
@@ -465,5 +523,5 @@
   if (away > 36e5 && away < 7 * 864e5) track('workspace_returned', { days: Math.floor(away / 864e5) });
   if (S.available()) S.list(plan(), Date.now()).catch(() => {}); // applies the retention limit on every visit
   useSample();
-  show(location.hash.slice(1), false);
+  show(location.hash.slice(1), false, true);
 })();

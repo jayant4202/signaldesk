@@ -8,9 +8,9 @@
 
 | Event | Used for |
 |---|---|
-| `landing_view`, `sample_loaded`, `feedback_pasted`, `comment_removed` | Start rate |
+| `landing_view`, `sample_loaded`, `feedback_pasted`, `comment_removed`, `comment_joined` | Start rate |
 | `analysis_started`, `analysis_completed`, `analysis_failed` | Completion, latency, cost, time to first insight |
-| `theme_opened`, `evidence_opened`, `evidence_moved`, `theme_renamed`, `theme_dismissed`, `theme_restored` | Trust in the evidence |
+| `theme_opened`, `evidence_opened`, `evidence_moved`, `theme_renamed`, `theme_merged`, `theme_dismissed`, `theme_restored` | Trust in the evidence |
 | `decision_saved` | North star: weekly evidence-backed decisions |
 | `paywall_viewed`, `plan_selected`, `checkout_started`, `subscription_started` (always `simulated`) | Interest in plans. **Not revenue** |
 | `analysis_saved`, `brief_exported`, `csv_exported` | Activation |

@@ -22,7 +22,7 @@ jobs:
       BASE: ${{ vars.SMOKE_BASE_URL }}
       SITE_HOST: ${{ vars.SITE_HOST || 'signaldesk.apps.jayantgoswami.com' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Wait for Cloudflare to deploy this commit
         run: |
           # A deploy reaches locations one by one, so wait for five matching answers in a row.

@@ -4,18 +4,20 @@
 **North star:** weekly decisions with evidence attached, per workspace.
 
 ## Now: prove people act on it
-- Deploy 0.2.0, record the walkthrough, link it from the portfolio
+- Record the walkthrough. The app is live and linked from the portfolio
 - Watch 5 product managers go from paste to decision; interview 10
 - Score grouping on 200 real, anonymised comments. Goal: 80% placed where a person would put them
 - Read the first two weeks of events against the v2 targets: 25% start, 70% complete, 20% activate, 25% return
 
 **Stop or narrow if** people like the summary but record no decision and don't return within 7 days.
 
+## Just shipped: 0.3.0
+Theme picker, decisions that survive an edit, merging themes, one comment in two themes, joining wrapped comments, and the fixes from an adversarial test pass.
+
 ## Next: earn the second week
-- AI model as the maker, behind the same checker, with spending caps
-- Carry decisions over when feedback is edited
+- AI model as the maker, behind the same checker, with spending caps. It costs money per run, so it needs the owner's approval first
 - Accounts, server-side limits, then real checkout with GST invoices. Test ₹799 and ₹1,999 in buyer conversations first
-- Merge themes; one comment in two themes
+- Hints for people's names in comments, which aren't masked today
 
 ## Later: grow with teams
 - Shared workspaces, access-controlled brief links, compare this month with last

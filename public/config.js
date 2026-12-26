@@ -2,7 +2,7 @@
    Terms are [text, weight]. A trailing * matches any word ending. */
 (function (root) {
   const config = {
-    version: '0.2.1',
+    version: '0.3.0',
     brand: { first: 'signal', second: 'desk', workspace: 'Demo workspace' },
     pricing: { currency: 'INR', locale: 'en-IN', note: 'Per workspace, excluding GST. These are proposed launch prices, not yet tested with buyers.' },
 
@@ -32,11 +32,11 @@
     /* The only usage data that may leave the browser. The Worker enforces the same lists. */
     events: {
       names: ['landing_view', 'sample_loaded', 'feedback_pasted', 'comment_removed', 'analysis_started', 'analysis_completed', 'analysis_failed',
-        'theme_opened', 'evidence_opened', 'evidence_moved', 'theme_renamed', 'theme_dismissed', 'theme_restored', 'decision_saved', 'analysis_saved',
+        'theme_opened', 'evidence_opened', 'evidence_moved', 'comment_joined', 'theme_renamed', 'theme_merged', 'theme_dismissed', 'theme_restored', 'decision_saved', 'analysis_saved',
         'brief_exported', 'csv_exported', 'paywall_viewed', 'plan_selected', 'checkout_started', 'subscription_started', 'workspace_returned', 'error_shown'],
       fields: ['sample', 'plan', 'seats', 'comments', 'themes', 'aside', 'masked', 'dropped', 'latency_ms', 'cost_inr', 'since_landing_ms', 'code', 'mentions', 'quotes',
-        'to', 'status', 'evidence', 'checked', 'decisions', 'how', 'from', 'simulated', 'days'],
-      codes: ['free', 'individual', 'multi', 'team', 'enterprise', 'empty', 'few', 'many', 'long', 'total', 'script', 'promise', 'save', 'aside', 'new', 'theme',
+        'to', 'status', 'evidence', 'checked', 'decisions', 'how', 'from', 'simulated', 'days', 'carried'],
+      codes: ['free', 'individual', 'multi', 'team', 'enterprise', 'empty', 'few', 'many', 'long', 'total', 'script', 'promise', 'save', 'aside', 'new', 'theme', 'also',
         'validate', 'accept', 'defer', 'reject', 'copy', 'download', 'pdf', 'nav', 'limit', 'history', 'brief', 'csv'],
       batch: 20
     },
@@ -71,6 +71,11 @@
       'please', 'would', 'want*', 'missing', 'should', 'could', 'can we', 'can you', 'until', 'except', 'hard', 'slow*', 'confus*',
       'crash*', 'bug*', 'error*', 'fail*', 'broken', 'break*', 'frustrat*', 'annoy*', 'hate*', 'too', 'only', 'if'],
 
+    /* "Never crashes" isn't a complaint. In themes marked negatable, a term right after a negator doesn't count.
+       One word from negationGaps may stand between them. */
+    negators: ['no', 'never', 'not', 'without', 'zero', "doesn't", "didn't", "hasn't", "haven't", "isn't", "don't"],
+    negationGaps: ['any', 'more', 'a', 'been', 'really', 'that', 'very', 'at', 'single'],
+
     themes: [
       { id: 'export', label: 'Bulk export & downloads',
         terms: [['export*', 3], ['download*', 2], ['csv', 2], ['excel', 1], ['bulk', 2], ['one by one', 2], ['individually', 1]],
@@ -84,12 +89,12 @@
         terms: [['invite*', 3], ['permission*', 3], ['read-only', 3], ['role', 2], ['roles', 3], ['access', 2], ['collaborat*', 2], ['teammate*', 2], ['share', 1], ['sharing', 1], ['approval*', 2]],
         outcome: 'More people from each account using the product safely.',
         questions: ['Who else needs access, and what should they never see?', 'How do you share this information today?', 'Would you pay for another seat to solve it?'] },
-      { id: 'reliability', label: 'Bugs & reliability',
-        terms: [['crash*', 3], ['bug', 3], ['bugs', 3], ['buggy', 3], ['error*', 3], ['broken', 3], ['fail*', 2], ["doesn't work", 3], ['not working', 3], ['stopped working', 3], ['freez*', 3], ['froze', 3], ['outage*', 3], ['data loss', 3], ['disappear*', 2]],
+      { id: 'reliability', label: 'Bugs & reliability', negatable: true,
+        terms: [['crash*', 3], ['bug', 3], ['bugs', 3], ['buggy', 3], ['error*', 3], ['broken', 3], ['fail*', 2], ["doesn't work", 3], ['doesnt work', 3], ["don't work", 3], ['dont work', 3], ['glitch*', 3], ['not working', 3], ['stopped working', 3], ['freez*', 3], ['froze', 3], ['outage*', 3], ['data loss', 3], ['disappear*', 2]],
         outcome: 'Fewer interrupted tasks and support tickets.',
         questions: ['What were you doing when it happened?', 'How often does it happen, and on which device?', 'What did it cost you the last time?'] },
-      { id: 'speed', label: 'Speed & performance',
-        terms: [['slow*', 3], ['lag*', 3], ['performance', 3], ['takes forever', 1], ['loading', 2], ['load time*', 3], ['timeout*', 3], ['timed out', 3], ['times out', 3]],
+      { id: 'speed', label: 'Speed & performance', negatable: true,
+        terms: [['slow*', 3], ['sluggish', 3], ['lag*', 3], ['performance', 3], ['takes forever', 1], ['loading', 2], ['load time*', 3], ['timeout*', 3], ['timed out', 3], ['times out', 3]],
         outcome: 'Faster completion of everyday tasks.',
         questions: ['Which screen feels slowest, and how long do you wait?', 'Does it get worse with more data?', 'What do you do while you wait?'] },
       { id: 'integrations', label: 'Integrations & sync',

@@ -2,8 +2,22 @@
 
 **Strategy.** The engine is tested as pure functions, including random input. Every user journey runs in five browser profiles with the production security policy on. Any console error, page error or outside request fails a test. Each fault in the original has a regression test.
 
-## Results for 0.2.1, 26 December 2026, on a Mac
-30 of 30 unit and Worker tests; 98 browser tests passed and 2 skipped, as in 0.2.0. Live check pending.
+## Results for 0.3.0, 26 December 2026, on a Mac
+| Check | Result |
+|---|---|
+| Unit (U01 to U32) and Worker (W01 to W10) | 42 of 42 |
+| Browser (E, R, A, T × 5 profiles) | 196 passed, 4 skipped |
+| Tests written to fail on 0.2.1 (R01 to R10) | 9 of 10 failed on 0.2.1 in Chromium and WebKit. All pass on 0.3.0 |
+| Hostile requests to the Worker | 3,168 sent, no server error, every reply had the security headers |
+| Upgrade from 0.2.1 and rollback to it, with saved work (Chromium) | Opens in both directions |
+| Lighthouse, mobile and desktop | 100 for performance, accessibility, best practices and SEO. No layout shift |
+| Page weight, compressed | 62 KB, scripts 33 KB |
+| Worker bundle (dry run) and HTML validation | Pass |
+
+The skips are E19 on the WebKit profiles (Playwright can't read beacons there) and R05 on the phone profiles (it needs a mouse). **Not run here:** Semgrep, CodeQL, the dependency audit and `lhci`. CI runs them on push. Dependencies didn't change.
+
+## Results for 0.2.1, 26 December 2026
+30 of 30 unit and Worker tests; 98 browser tests passed and 2 skipped, as in 0.2.0. Live: 26 of 26 smoke checks on the custom domain, the page is byte-identical to the source, and CI passed.
 
 ## Live results for 0.2.0, 26 December 2026
 Commit `cfd2d92`, the same on GitHub and both live addresses. CI and the production smoke workflow passed on it.
@@ -58,3 +72,11 @@ The first full run failed 53 tests: the local test server stopped when a browser
 | E13–E14 | Accessibility, no sideways scroll, security headers |
 | E15–E17 | Preview and removal, dismiss and restore, PDF brief |
 | E18–E20 | Saved limit, event sending and opt-out, health and 404 |
+| U23–U26 | Masking with odd characters, hidden characters, negation, repeats |
+| U27–U29 | Moves, merges and second themes; carrying decisions over; checker limits on hand placement |
+| U30–U32 | Brief injection, random input with random moves, matching light themes |
+| W09–W10 | HEAD and Allow, event number and ID limits |
+| R01–R06 | Back button, double click, save races, two tabs, dialog text, back closes dialogs |
+| R07–R10 | Separate themes, unsaved work, delete confirmation, no printing support |
+| A01–A04 | Join lines, two themes, merge, decisions kept after an edit |
+| T01–T05 | Default and remembered theme, system, keyboard, open tabs, contrast in dark and light |

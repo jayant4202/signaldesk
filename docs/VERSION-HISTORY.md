@@ -1,10 +1,19 @@
 # Version history
 
-## 0.2.1 (not yet released)
+## 0.3.0 (not yet released)
+- **Why:** a deliberate attempt to break 0.2.1 found faults that lost work or missed personal data. The planned fixes and the theme picker ship with it.
+- **What people get:** dark, light or system theme. Decisions that survive editing the feedback. Merging themes, counting a comment twice, joining wrapped lines. A question before unsaved work is lost.
+- **For the operator:** no new settings on the server, secrets or costs. The page now opens dark by default; change `data-default-theme` in `index.html` and `404.html`.
+- **Quality:** 42 unit and 196 browser tests pass locally, up from 30 and 98. See [TESTING](TESTING.md).
+- **Optimised:** the local server compresses like Cloudflare, so Lighthouse now measures real download size: 62 KB in total, 33 KB of it scripts. The layout shift that the larger page introduced was removed. Compressed scripts grew by about 5 KB for the new features.
+- **Known issues:** [ISSUES](ISSUES.md), mainly 1, 4, 17 and 18.
+- **Rollback:** return to 0.2.1. Work saved in 0.3.0 opens there, tested in Chromium. The page goes back to light only, and the faults listed in the changelog return.
+
+## 0.2.1 (26 December 2026)
 - **Why:** the first live check found Cloudflare adding two scripts to the page on the custom domain. The security policy blocked both, so nothing broke, but every visit logged errors.
 - **What changed:** pages are sent with `no-transform`, Cloudflare's documented way to stop this.
 - **For the operator:** Cloudflare Web Analytics and JavaScript bot detection don't run on this app. They never did, because the policy blocked them.
-- **Quality:** see [TESTING](TESTING.md). The effect on the live domain can only be confirmed after deploying.
+- **Quality:** see [TESTING](TESTING.md). Confirmed on the live domain after release: no added scripts.
 - **Rollback:** return to 0.2.0. Side effect: the console errors come back. No data is affected.
 
 ## 0.2.0 (26 December 2026)

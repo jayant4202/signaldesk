@@ -1,6 +1,30 @@
 # Changelog
 
-## [0.2.1] - Unreleased
+## [0.3.0] - Unreleased
+### Added
+- Theme picker: Dark (default), Light or System, remembered in the browser, as on jayantgoswami.com.
+- Decisions, names, moves and dismissals carry over when you edit the feedback and run it again.
+- Merge two themes, count one comment in two themes, and join a wrapped comment to the one above it.
+### Changed
+- The app asks before it discards unsaved decisions, and before it deletes a saved analysis.
+- "Never crashes" and "not slow" no longer count as complaints. More spellings are recognised.
+- Repeats are found even when the end punctuation differs.
+### Fixed
+- The back button could never leave the site, and didn't close an open dialog.
+- A double click saved the same analysis twice.
+- Work saved after another tab deleted the data couldn't be opened again.
+- Selecting text in a dialog and letting go outside closed it and lost the text.
+- Two themes made from the same comment shared one ID.
+- An opened panel could close again after a quick change.
+- Dates and lists of years were masked as phone numbers.
+### Security
+- Phone numbers, cards and emails written with unusual spaces, invisible characters, full-width characters or other scripts' digits are now masked. GSTINs are masked too.
+- Characters that hide text or reverse its direction are removed.
+- A comment can't add HTML or links to the decision brief.
+- Event numbers too large to be a count are dropped, so they can't carry a phone number.
+- The local test server serves only files it listed at start. CI actions are pinned to exact commits and the secret scanner's download is verified.
+
+## [0.2.1] - 2026-12-26
 ### Fixed
 - Cloudflare no longer adds its bot-detection and Web Analytics scripts to the page on the custom domain. The security policy already blocked them, but each visit logged console errors.
 

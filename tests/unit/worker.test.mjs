@@ -49,6 +49,7 @@ test('W05 refuses wrong methods, origins, types, sizes and shapes', async () => 
   assert.equal((await post({ events: [] }, { origin: 'https://evil.example' })).status, 403);
   assert.equal((await post({ events: [] }, { origin: 'https://signaldesk.test' })).status, 204);
   assert.equal((await post('x', { 'content-type': 'text/plain' })).status, 415);
+  assert.equal((await post('{"events":[]}', { 'content-type': 'application/jsonx' })).status, 415);
   assert.equal((await post('{')).status, 400);
   assert.equal((await post('[]')).status, 400);
   assert.equal((await post({ events: 'x' })).status, 422);
@@ -71,4 +72,17 @@ test('W08 pages forbid Cloudflare from adding scripts, other files keep their ca
   const file = type => ({ ASSETS: { fetch: async () => new Response('x', { headers: { 'content-type': type, 'cache-control': 'public' } }) } });
   assert.match((await call('/', {}, file('text/html; charset=utf-8'))).headers.get('cache-control'), /no-transform/);
   assert.equal((await call('/app.js', {}, file('text/javascript'))).headers.get('cache-control'), 'public');
+});
+test('W09 HEAD works like GET without a body, and 405 says what is allowed', async () => {
+  const head = await call('/api/health', { method: 'HEAD' });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  const wrong = await call('/api/events');
+  assert.equal(wrong.status, 405);
+  assert.equal(wrong.headers.get('allow'), 'POST');
+});
+test('W10 an event number can not carry a phone or card number, and odd IDs are dropped', () => {
+  assert.equal(cleanEvent({ name: 'landing_view', evidence: 9876543210 }).evidence, undefined);
+  assert.equal(cleanEvent({ name: 'landing_view', evidence: 7 }).evidence, 7);
+  assert.equal(cleanEvent({ name: 'landing_view', workspace: ['ab'.repeat(8)] }).workspace, undefined);
 });

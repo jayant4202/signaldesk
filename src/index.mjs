@@ -16,14 +16,14 @@ function health({ cfg }) {
   return json({ status: ok ? 'ok' : 'down', ...BUILD, checks: { engine: ok ? 'ok' : 'failing', events: cfg.collectEvents ? 'on' : 'off' } }, ok ? 200 : 503);
 }
 
-/* Accepts only listed event names and fields, and only numbers, true/false and listed codes. Free text can't get through. */
+/* Accepts only listed event names and fields, and only true/false, listed codes and numbers too small to be a phone number. Free text can't get through. */
 export function cleanEvent(raw) {
   if (!raw || typeof raw !== 'object' || !APP.events.names.includes(raw.name)) return null;
   const out = { name: raw.name };
-  for (const key of ['workspace', 'trace']) if (/^[0-9a-f]{16}$/.test(raw[key])) out[key] = raw[key];
+  for (const key of ['workspace', 'trace']) if (typeof raw[key] === 'string' && /^[0-9a-f]{16}$/.test(raw[key])) out[key] = raw[key];
   for (const key of APP.events.fields) {
     const value = raw[key];
-    if (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)) || APP.events.codes.includes(value)) out[key] = value;
+    if (typeof value === 'boolean' || (typeof value === 'number' && Math.abs(value) < 1e9) || APP.events.codes.includes(value)) out[key] = value;
   }
   return out;
 }
@@ -46,9 +46,10 @@ async function events({ request, env, cfg, trace }) {
 }
 
 function route(ctx) {
-  const { request, url } = ctx, handler = ROUTES[`${request.method} ${url.pathname}`];
+  const { request, url } = ctx, handler = ROUTES[`${request.method === 'HEAD' ? 'GET' : request.method} ${url.pathname}`];
   if (!handler) {
-    if (Object.keys(ROUTES).some(r => r.endsWith(' ' + url.pathname))) throw new AppError(405, 'method_not_allowed', 'That method isn’t allowed here.');
+    const allow = Object.keys(ROUTES).filter(r => r.endsWith(' ' + url.pathname)).map(r => r.split(' ')[0].replace('GET', 'GET, HEAD')).join(', ');
+    if (allow) throw new AppError(405, 'method_not_allowed', 'That method isn’t allowed here.', { Allow: allow });
     throw new AppError(404, 'not_found', 'There’s nothing at this address.');
   }
   // Browsers always send Origin on a cross-site POST.
@@ -70,8 +71,10 @@ export default {
       code = known ? error.code : 'internal';
       if (!known) log('error', 'unhandled', trace, { reason: String(error?.message).slice(0, 200) });
       response = json({ error: { code, message: known ? error.message : 'Something went wrong on our side. Please try again.', traceId: trace.traceId } }, known ? error.status : 500);
+      if (known) response = withHeaders(response, error.headers);
     }
     log(response.status >= 500 ? 'error' : 'info', 'request', trace, { ...requestFields(request, url), status: response.status, duration_ms: Date.now() - started, error_code: code, version: BUILD.version });
+    if (request.method === 'HEAD') response = new Response(null, response);
     return withHeaders(response, { ...SECURITY_HEADERS, 'X-Trace-Id': trace.traceId, traceparent: trace.traceparent });
   }
 };

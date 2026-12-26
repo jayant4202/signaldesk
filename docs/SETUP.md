@@ -25,7 +25,7 @@ Numbers outside the allowed range are clamped, and invalid ones use the default.
 
 | Key | Default | Allowed | Meaning |
 |---|---|---|---|
-| `version` | 0.2.0 | text | Release. Must match `package.json` (tested) |
+| `version` | 0.3.0 | text | Release. Must match `package.json` (tested) |
 | `brand` | signal, desk, Demo workspace | text | Header |
 | `pricing.currency`, `locale`, `note` | INR, en-IN, text | ISO codes | How prices are shown |
 | `plans[].price` | 0, 799, 1999, 5999, 25000 | 0 to 10,000,000 | Price a month, excluding GST |
@@ -41,8 +41,11 @@ Numbers outside the allowed range are clamped, and invalid ones use the default.
 | `synthesis.minThemes`, `maxThemes` | 3, 5 | 1 to 5, 3 to 10 | Thin-sample warning below, cap above |
 | `synthesis.recurringAt` | 2 | 2 to 10 | Comments needed to call it recurring |
 | `synthesis.quotesShown` | 2 | 1 to 5 | Quotes before opening a theme |
+| `negators`, `negationGaps` | never, not, no and others | | Words that cancel a complaint in themes marked `negatable` |
 | `flags.save`, `brief`, `csv`, `eventLog`, `sendEvents` | true | true or false | Hide a feature, or stop sending events |
 | `sample`, `checks`, `praise`, `needs`, `themes`, `fallbackTheme` | content | | Sample text and dictionary |
+
+**Default theme:** `data-default-theme` on `<html>` in `index.html` and `404.html`: `dark` (default), `light` or `system`. It is read before the page is drawn, so it can't live in `config.js`. Colours are at the top of `styles.css`.
 
 ## Server variables: `wrangler.jsonc`
 | Variable | Default and production | Allowed | Meaning |

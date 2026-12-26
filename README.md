@@ -10,7 +10,7 @@ Built from *SignalDesk Product Assignment v2* (24 December 2026) and its first H
 | Real | Simulated or missing |
 |---|---|
 | Grouping of any English feedback you paste, 5 to 100 comments | An AI model. Grouping uses word rules, and the page says so |
-| Checking, removing and moving comments; renaming and dismissing themes | Checkout. Choosing a plan never takes a payment |
+| Checking, joining, removing and moving comments; renaming, merging and dismissing themes; dark, light and system themes | Checkout. Choosing a plan never takes a payment |
 | Decisions: validate, accept, defer or reject, with reasons | Accounts, shared workspaces, invitations and share links |
 | Encrypted saving, search, PDF brief and CSV export, all in your browser | Integrations, roles, SSO: shown in the plans as "Not built yet" |
 | Trace IDs, health check and anonymous usage events | |
